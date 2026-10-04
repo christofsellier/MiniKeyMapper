@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Lancement de programmes, y compris les applis du Microsoft Store (Teams…).
 
 Les applis du Store vivent dans C:\\Program Files\\WindowsApps\\<Nom>_<Version>_<Arch>__<Éditeur>,

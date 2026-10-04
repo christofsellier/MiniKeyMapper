@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Traductions anglaises (clé = texte français source)."""
 
 EN = {
@@ -7,6 +9,11 @@ EN = {
     'Lancer au démarrage de Windows': 'Start with Windows',
     'Quitter': 'Quit',
     'Aide': 'Help',
+    'À propos': 'About',
+    'ℹ️ À propos': 'ℹ️ About',
+    'À propos de MiniKeyMapper': 'About MiniKeyMapper',
+    'Voir la licence': 'View license',
+    'Licence publique générale GNU v3': 'GNU General Public License v3',
     'Ouvrir le dossier de configuration': 'Open configuration folder',
     '❓ Aide': '❓ Help',
     "MiniKeyMapper — mode d'emploi": 'MiniKeyMapper — user guide',

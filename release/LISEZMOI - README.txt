@@ -15,6 +15,9 @@ Mode d'emploi complet intégré : bouton « ❓ Aide » ou touche F1.
 Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » :
 cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ».
 
+Licence : logiciel libre, GNU GPL v3 ou ultérieure, SANS AUCUNE GARANTIE (voir LICENSE.txt).
+Le code source complet est fourni : MiniKeyMapper-2.1-source.zip.
+
 
 ENGLISH
 -------
@@ -29,3 +32,6 @@ Full user guide built in: “❓ Help” button or F1 key.
 
 On first launch, Windows SmartScreen may show “Windows protected your PC”:
 click “More info”, then “Run anyway”.
+
+License: free software, GNU GPL v3 or later, WITHOUT ANY WARRANTY (see LICENSE.txt).
+The complete source code is included: MiniKeyMapper-2.1-source.zip.

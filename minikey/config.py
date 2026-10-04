@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Profil de configuration : 3 couches x 18 emplacements (12 touches + 2 molettes x 3).
 
 Emplacement (slot) : 0-11 touches, puis molette 1 (12 gauche, 13 appui, 14 droite),

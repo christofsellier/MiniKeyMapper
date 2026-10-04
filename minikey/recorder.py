@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Enregistrement d'une combinaison de touches, y compris celles déjà prises par Windows
 ou une autre appli (Greenshot, prise vocale…).
 

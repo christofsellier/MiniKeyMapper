@@ -85,3 +85,18 @@ molette 2 = 4/5/6. Bouton « Restaurer usine ».
 
 Protocole issu de [kriomant/ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool),
 vérifié sur le matériel.
+
+## Licence
+
+MiniKeyMapper — Copyright © 2025-2026 les contributeurs de MiniKeyMapper.
+
+Ce programme est un logiciel libre, distribué sous la **Licence publique générale GNU,
+version 3 ou (à votre choix) toute version ultérieure** (GPL-3.0-or-later). Texte complet :
+[LICENSE](LICENSE). Il est fourni SANS AUCUNE GARANTIE.
+
+Toute distribution de l'exe doit être accompagnée du code source (ou d'une offre écrite de le
+fournir) : le paquet de distribution inclut `MiniKeyMapper-<version>-source.zip`.
+
+Composants tiers inclus dans l'exe : Python (PSF License), Qt 6 (LGPL v3), PyQt6 (GPL v3),
+keyboard (MIT), hidapi (BSD / GPL v3), chargeur PyInstaller (GPL v2+ avec exception).
+Le détail figure dans la fenêtre « À propos » de l'application.

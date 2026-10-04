@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Interface MiniKeyMapper : édition du profil, envoi au clavier, icône de barre des tâches."""
 import copy
 import json
@@ -19,6 +21,7 @@ from PyQt6.QtWidgets import (
 from . import apps, config, device
 from .listener import TriggerListener, run_action
 from .recorder import HotkeyRecorder
+from .about import APP_VERSION, AboutDialog
 from .i18n import tr
 from . import i18n
 
@@ -26,7 +29,6 @@ BASE_PATH = getattr(sys, '_MEIPASS', config.APP_DIR)
 ICON_PATH = os.path.join(BASE_PATH, 'mkm.ico')
 RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 APP_NAME = 'MiniKeyMapper'
-APP_VERSION = '2.1'
 HELP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'help')
 
 SHORT_KINDS = {
@@ -563,7 +565,7 @@ class MainWindow(QWidget):
         for label, fn in [("⬇ Envoyer au clavier", self._flash), ("💾 Enregistrer", self._save),
                           ("Copier la couche…", self._copy_layer), ("Vider la couche", self._clear_layer),
                           ("Restaurer usine (couche 1)", self._factory),
-                          ("❓ Aide", lambda: HelpWindow.open())]:
+                          ("❓ Aide", lambda: HelpWindow.open()), ("ℹ️ À propos", self._about)]:
             b = QPushButton(tr(label)); b.setProperty('class', 'side'); b.clicked.connect(fn)
             side.addWidget(b)
         side.addStretch()
@@ -690,6 +692,9 @@ class MainWindow(QWidget):
             return
         if self.layer:
             self.device_label.setText(tr("💡 Envoyé. Passez le clavier sur la couche {n} pour le voir.", n=self.layer + 1))
+
+    def _about(self):
+        AboutDialog(BASE_PATH, ICON_PATH, self).exec()
 
     def _drop(self, src_layer, src_slot, dst_slot, copy_):
         """Glisser-déposer : échange (ou copie avec Ctrl) vers la couche affichée."""
@@ -973,6 +978,7 @@ def main():
     auto.setChecked(autostart_enabled())
     auto.toggled.connect(set_autostart)
     help_ = QAction(tr("Aide"), menu); help_.triggered.connect(lambda: HelpWindow.open())
+    about = QAction(tr("À propos"), menu); about.triggered.connect(win._about)
     folder = QAction(tr("Ouvrir le dossier de configuration"), menu)
     folder.triggered.connect(open_config_folder)
     quit_ = QAction(tr("Quitter"), menu)
@@ -982,7 +988,7 @@ def main():
         win.close()
         QApplication.quit()
     quit_.triggered.connect(do_quit)
-    for a in (show, active, auto, folder, help_):
+    for a in (show, active, auto, folder, help_, about):
         menu.addAction(a)
     menu.addSeparator(); menu.addAction(quit_)
     tray.setContextMenu(menu)

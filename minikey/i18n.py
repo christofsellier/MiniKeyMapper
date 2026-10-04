@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Traductions FR/EN.
 
 Le français est la langue source : tr("Texte français") renvoie la traduction anglaise

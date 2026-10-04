@@ -1,3 +1,5 @@
+# MiniKeyMapper — Copyright (C) 2025-2026 les contributeurs de MiniKeyMapper
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Pilote de programmation du mini-clavier CH57x (VID 0x1189, PID 0x8842).
 
 Protocole issu de la rétro-ingénierie du projet open source

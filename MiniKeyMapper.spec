@@ -5,7 +5,7 @@ a = Analysis(
     ['MiniKeyMapper.pyw'],
     pathex=[],
     binaries=[],
-    datas=[('mkm.ico', '.'), ('minikey/help', 'minikey/help')],
+    datas=[('mkm.ico', '.'), ('LICENSE', '.'), ('minikey/help', 'minikey/help')],
     hiddenimports=['hid'],
     hookspath=[],
     hooksconfig={},
