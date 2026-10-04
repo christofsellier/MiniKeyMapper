@@ -142,5 +142,9 @@ def validate(action):
         hw = {'kind': action['kind'], 'value': v, 'delay': action.get('delay', 0)}
         device.bind_frames(0, 0, hw)
     elif action['mode'] == 'pc' and action['kind'] == 'shortcut':
+        keys = {k.strip().lower() for k in v.replace(',', '+').split('+')}
+        if {'ctrl', 'alt'} <= keys and keys & {'del', 'delete', 'suppr'}:
+            # Windows refuse Ctrl+Alt+Suppr simulé par un logiciel ; envoyé par le clavier, il marche
+            raise ValueError(tr("Ctrl+Alt+Suppr ne fonctionne qu'en mode « Dans le clavier »"))
         import keyboard
         keyboard.parse_hotkey(v)

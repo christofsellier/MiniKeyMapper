@@ -145,6 +145,7 @@ EN = {
     # Validation et erreurs
     "Trop d'actions PC ({n}), maximum {max}": 'Too many PC actions ({n}), maximum {max}',
     'valeur vide': 'empty value',
+    "Ctrl+Alt+Suppr ne fonctionne qu'en mode « Dans le clavier »": 'Ctrl+Alt+Del only works in “Stored in the keyboard” mode',
     'accord incomplet : {t} (pour la touche +, écrire « plus »)': 'incomplete combination: {t} (for the + key, write “plus”)',
     'accord vide : {t}': 'empty combination: {t}',
     'séquence vide': 'empty sequence',

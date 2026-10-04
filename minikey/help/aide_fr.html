@@ -86,7 +86,7 @@ Une action « clavier » se teste après l'envoi, en appuyant sur la touche.</li
 <h3>Enregistrer un raccourci</h3>
 <p>Clique sur <b>⏺ Enregistrer</b>, appuie sur la combinaison (par exemple Ctrl+Maj+S) puis relâche.
 La combinaison est capturée <b>sans déclencher</b> sa fonction habituelle, même si une autre appli l'utilise
-(Greenshot, prise vocale…). Les combinaisons de modificateurs seuls (ex. Ctrl+Win) sont acceptées.</p>
+(Greenshot, prise vocale…). Les combinaisons de modificateurs seuls (ex. Ctrl+Win) sont acceptées.<br>Seule exception : <b>Ctrl+Alt+Suppr</b>, réservé par Windows. Écris-le à la main, <code>ctrl+alt+del</code>, en mode <b>Dans le clavier</b> : il fonctionne alors comme sur un vrai clavier.</p>
 <h3>Écrire un raccourci à la main</h3>
 <ul>
 <li>Combinaison : touches reliées par <code>+</code> : <code>ctrl+c</code>, <code>ctrl+shift+esc</code>, <code>win+h</code></li>
@@ -189,7 +189,7 @@ que « Actions PC actives » est coché. As-tu bien cliqué sur « Envoyer au cl
 <tr><td>Un programme du Store ne se lance plus</td><td>Rechoisis-le avec le bouton « Applications… ».</td></tr>
 <tr><td>« Trop d'actions PC »</td><td>48 actions PC maximum au total sur les trois couches.</td></tr>
 </table>
-<p><b>Limites connues</b> : Ctrl+Alt+Suppr ne peut pas être enregistré ; les touches F13 à F24 sont réservées
+<p><b>Limites connues</b> : Ctrl+Alt+Suppr ne peut pas être capturé par le bouton « Enregistrer », mais il fonctionne s'il est écrit à la main (<code>ctrl+alt+del</code>) en mode <b>clavier</b> (pas en mode PC) ; les touches F13 à F24 sont réservées
 aux actions PC ; le texte en mode clavier est limité à 18 caractères sans touches mortes.</p>
 
 <p style="color:#888; margin-top: 20px;">MiniKeyMapper {version} — clavier CH57x (USB 1189:8842).</p>

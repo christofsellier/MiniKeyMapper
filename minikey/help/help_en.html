@@ -86,7 +86,7 @@ A keyboard action is tested after sending, by pressing the key.</li>
 <h3>Recording a shortcut</h3>
 <p>Click <b>⏺ Record</b>, press the combination (e.g. Ctrl+Shift+S) and release it.
 It is captured <b>without triggering</b> its usual function, even if another app uses it
-(screenshot tools, voice typing…). Modifier-only combinations (e.g. Ctrl+Win) are accepted.</p>
+(screenshot tools, voice typing…). Modifier-only combinations (e.g. Ctrl+Win) are accepted.<br>Only exception: <b>Ctrl+Alt+Del</b>, reserved by Windows. Type it by hand, <code>ctrl+alt+del</code>, in <b>Stored in the keyboard</b> mode: it then works just like on a real keyboard.</p>
 <h3>Typing a shortcut by hand</h3>
 <ul>
 <li>Combination: keys joined with <code>+</code>: <code>ctrl+c</code>, <code>ctrl+shift+esc</code>, <code>win+h</code></li>
@@ -189,7 +189,7 @@ is ticked. Did you click “Send to keyboard” after the change?</td></tr>
 <tr><td>A Store app no longer launches</td><td>Pick it again with the “Applications…” button.</td></tr>
 <tr><td>“Too many PC actions”</td><td>48 PC actions maximum in total across the three layers.</td></tr>
 </table>
-<p><b>Known limitations</b>: Ctrl+Alt+Del cannot be recorded; keys F13 to F24 are reserved for PC actions;
+<p><b>Known limitations</b>: Ctrl+Alt+Del cannot be captured with the “Record” button, but it works when typed by hand (<code>ctrl+alt+del</code>) in <b>keyboard</b> mode (not in PC mode); keys F13 to F24 are reserved for PC actions;
 keyboard-mode text is limited to 18 characters without dead keys.</p>
 
 <p style="color:#888; margin-top: 20px;">MiniKeyMapper {version} — CH57x keyboard (USB 1189:8842).</p>

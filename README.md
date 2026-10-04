@@ -26,7 +26,8 @@ F1 ouvre directement la section utile).
      qui refusent Ctrl+V.
    Pour un raccourci, le bouton **⏺ Enregistrer** capture la combinaison avant Windows
    et les autres applis (Ctrl+W de Greenshot, Ctrl+Win…) sans la déclencher, y compris
-   une combinaison de modificateurs seuls. Seul Ctrl+Alt+Suppr est impossible à capturer.
+   une combinaison de modificateurs seuls. Seul Ctrl+Alt+Suppr est impossible à capturer : l'écrire à la main
+   (`ctrl+alt+del`) en mode clavier, où il fonctionne.
    Pour lancer une appli, préférer le bouton **Applications…** (liste du menu Démarrer) :
    les applis du Store (Teams…) sont alors lancées par leur identifiant stable
    `shell:AppsFolder\…`, qui ne change pas à chaque mise à jour, contrairement à leur

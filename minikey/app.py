@@ -83,6 +83,7 @@ class ShortcutInput(QWidget):
         self.button.setToolTip(tr("Clique puis appuie sur la combinaison et relâche.\n"
                                   "Elle est capturée même si une autre appli l'utilise déjà."))
         self.button.clicked.connect(self._toggle)
+        self.button.setMinimumWidth(self.button.sizeHint().width() + 8)  # texte jamais rogné
         lay.addWidget(self.edit, 1); lay.addWidget(self.button)
         self.textChanged = self.edit.textChanged
         self.recorder = HotkeyRecorder(self)
@@ -121,7 +122,7 @@ class ActionDialog(QDialog):
     def __init__(self, title, action, parent=None):
         super().__init__(parent)
         self.setWindowTitle(title)
-        self.setMinimumWidth(460)
+        self.setMinimumWidth(500)
         # Modal pour la fenêtre principale seulement : l'aide (F1) reste utilisable à côté
         self.setWindowModality(Qt.WindowModality.WindowModal)
         action = action or {}
