@@ -25,7 +25,11 @@ if getattr(sys, 'frozen', False):
     APP_DIR = os.path.dirname(sys.executable)
 else:
     APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROFILE_PATH = os.path.join(APP_DIR, 'profil.json')
+# Mode portable si un profil existe à côté de l'exe ; sinon %APPDATA%\MiniKeyMapper,
+# qui reste accessible en écriture même si l'exe est installé dans Program Files.
+PORTABLE_PATH = os.path.join(APP_DIR, 'profil.json')
+USER_DIR = os.path.join(os.environ.get('APPDATA') or APP_DIR, 'MiniKeyMapper')
+PROFILE_PATH = PORTABLE_PATH if os.path.exists(PORTABLE_PATH) else os.path.join(USER_DIR, 'profil.json')
 LEGACY_PATH = os.path.join(APP_DIR, 'config.json')
 
 # Réserve de déclencheurs. Pas d'Alt ni de Win : la touche F étant supprimée,
@@ -102,6 +106,7 @@ def load():
 
 
 def save(prof):
+    os.makedirs(os.path.dirname(PROFILE_PATH), exist_ok=True)
     tmp = PROFILE_PATH + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(prof, f, indent=2, ensure_ascii=False)

@@ -55,7 +55,7 @@ type text, launch a program, open a web page, change the volume…</p>
 each: ⟲ turn left, ● press, ⟳ turn right.</li>
 <li><b>Key colour</b>: <span class="green">green</span> = action stored in the keyboard,
 <span class="blue">blue</span> = action run by the PC app, grey = not configured.</li>
-<li><b>Right panel</b>: send to keyboard, save, layer tools, language, connection status.</li>
+<li><b>Right panel</b>: send to keyboard, save, layer tools, help, language, connection status.</li>
 <li><b>Status line</b> (bottom): shows unsaved changes or changes not yet sent to the keyboard.</li>
 </ul>
 
@@ -81,6 +81,7 @@ it is done automatically when sending to the keyboard.</p>
 A keyboard action is tested after sending, by pressing the key.</li>
 </ol>
 <p><b>Not configured</b>: the key is left unchanged when sending (it keeps what it did before).</p>
+<p>In this window, the <b>F1</b> key (or the <b>Help</b> button) opens the relevant section of this guide.</p>
 
 <a name="shortcut"></a><h2>5. Shortcuts and sequences</h2>
 <h3>Recording a shortcut</h3>
@@ -161,8 +162,10 @@ and effects react to both press <i>and</i> release.</p>
 <li><b>⬇ Send to keyboard</b>: programs the keyboard with all layers, then saves the configuration.
 “Not configured” keys are left unchanged.</li>
 <li><b>💾 Save</b>: saves the configuration without programming the keyboard.</li>
-<li>The configuration is stored in <code>profil.json</code>, next to MiniKeyMapper.exe:
-copy this file to keep a backup.</li>
+<li>The configuration is stored in <code>%APPDATA%\MiniKeyMapper\profil.json</code>. To open it
+(and make a backup copy): right-click the system tray icon → <b>Open configuration folder</b>.</li>
+<li><b>Portable mode</b>: if a <code>profil.json</code> file sits next to MiniKeyMapper.exe, that file is used
+(handy on a USB stick).</li>
 <li>The keyboard cannot send its configuration back to the app: the file is the reference.</li>
 </ul>
 
@@ -172,6 +175,7 @@ Right-click:</p>
 <ul>
 <li><b>PC actions enabled</b>: untick to pause PC actions temporarily.</li>
 <li><b>Start with Windows</b>: the app starts minimized each time you log in.</li>
+<li><b>Open configuration folder</b>: access to the <code>profil.json</code> file.</li>
 <li><b>Help</b>: opens this guide.</li>
 <li><b>Quit</b>: really closes the app.</li>
 </ul>

@@ -41,8 +41,10 @@ F1 ouvre directement la section utile).
 Fermer la fenêtre la réduit dans la barre des tâches ; le menu de l'icône permet de
 désactiver les actions PC, de lancer l'appli au démarrage de Windows, ou de quitter.
 
-La configuration est dans `profil.json` à côté de l'exe. Au premier lancement,
-l'ancien `config.json` (format v1) est importé dans la couche 1.
+La configuration est dans `%APPDATA%\MiniKeyMapper\profil.json` (menu de l'icône →
+« Ouvrir le dossier de configuration »). Mode portable : si un `profil.json` existe à côté
+de l'exe, c'est lui qui est utilisé. Au premier lancement, un ancien `config.json` (format v1)
+placé à côté de l'exe est importé dans la couche 1.
 
 ## Disposition clavier
 

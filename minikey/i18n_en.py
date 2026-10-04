@@ -7,6 +7,7 @@ EN = {
     'Lancer au démarrage de Windows': 'Start with Windows',
     'Quitter': 'Quit',
     'Aide': 'Help',
+    'Ouvrir le dossier de configuration': 'Open configuration folder',
     '❓ Aide': '❓ Help',
     "MiniKeyMapper — mode d'emploi": 'MiniKeyMapper — user guide',
     'Aide introuvable : {e}': 'Help not found: {e}',
@@ -32,7 +33,7 @@ EN = {
     'Restaurer usine (couche 1)': 'Factory reset (layer 1)',
     'Auto (langue de Windows)': 'Auto (Windows language)',
     'dans le clavier': 'stored in keyboard',
-    "par l'appli PC": 'run by PC app',
+    "par l'application PC": 'run by PC app',
     "non configuré (inchangé à l'envoi)": 'not configured (left unchanged when sending)',
     'non configuré': 'not configured',
     'modifications non enregistrées': 'unsaved changes',
@@ -40,7 +41,7 @@ EN = {
     '✔ À jour': '✔ Up to date',
     '🟢 Clavier connecté': '🟢 Keyboard connected',
     '🔴 Clavier non détecté': '🔴 Keyboard not detected',
-    '💡 Envoyé. Passe le clavier sur la couche {n} pour le voir.':
+    '💡 Envoyé. Passez le clavier sur la couche {n} pour le voir.':
         '💡 Sent. Switch the keyboard to layer {n} to see it.',
     'Envoi': 'Send',
     'Envoi impossible': 'Cannot send',
@@ -53,11 +54,11 @@ EN = {
     'Copier la couche {n} vers :': 'Copy layer {n} to:',
     'Restaurer': 'Restore',
     "Remettre la couche 1 dans la configuration d'usine (touches a→l, molette 1 = volume, molette 2 = 4/5/6) ?\n"
-    "Clique ensuite sur « Envoyer au clavier ».":
+    "Cliquez ensuite sur « Envoyer au clavier ».":
         'Reset layer 1 to the factory configuration (keys a→l, knob 1 = volume, knob 2 = 4/5/6)?\n'
         'Then click “Send to keyboard”.',
     'Enregistrer les modifications ?': 'Save changes?',
-    "L'appli va redémarrer pour changer de langue.\nEnregistrer d'abord les modifications en cours ?":
+    "L'application va redémarrer pour changer de langue.\nEnregistrer d'abord les modifications en cours ?":
         'The app will restart to change the language.\nSave your current changes first?',
     "Impossible d'enregistrer la langue.": 'Cannot save the language setting.',
 
@@ -72,8 +73,8 @@ EN = {
     'Vert': 'Green', 'Cyan': 'Cyan', 'Bleu': 'Blue', 'Violet': 'Purple',
 
     # Fenêtre d'édition d'une touche
-    "Dans le clavier (marche sans l'appli)": 'Stored in the keyboard (works without the app)',
-    "Par l'appli PC (texte, programme, URL…)": 'Run by the PC app (text, program, URL…)',
+    "Dans le clavier (fonctionne sans l'application)": 'Stored in the keyboard (works without the app)',
+    "Par l'application PC (texte, programme, URL…)": 'Run by the PC app (text, program, URL…)',
     'Non configuré': 'Not configured',
     'Type :': 'Type:',
     'Valeur :': 'Value:',
@@ -84,7 +85,7 @@ EN = {
     "Tester l'action": 'Test action',
     'Parcourir…': 'Browse…',
     'Applications…': 'Applications…',
-    'Choisir dans les applis du menu Démarrer (recommandé pour les applis du Store, ex. Teams)':
+    'Choisir parmi les applications du menu Démarrer (recommandé pour les applications du Store, ex. Teams)':
         'Pick from Start menu apps (recommended for Store apps, e.g. Teams)',
     'Choisir un programme ou un fichier': 'Choose a program or file',
     'Choisir une application': 'Choose an application',
@@ -93,12 +94,12 @@ EN = {
     'Liste des applications indisponible : {e}': 'Application list unavailable: {e}',
     'ex. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter': 'e.g. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter',
     '⏺ Enregistrer': '⏺ Record',
-    "Clique puis appuie sur la combinaison et relâche.\nElle est capturée même si une autre appli l'utilise déjà.":
+    "Cliquez puis appuyez sur la combinaison et relâchez.\nElle est capturée même si une autre application l'utilise déjà.":
         'Click, then press the key combination and release it.\nIt is captured even if another app already uses it.',
-    'Appuie sur la combinaison, puis relâche…': 'Press the key combination, then release…',
+    'Appuyez sur la combinaison, puis relâchez…': 'Press the key combination, then release…',
     'Annuler': 'Cancel',
     '✅ Valide': '✅ Valid',
-    '⏳ Exécution dans 1,5 s : place le curseur où tu veux…': '⏳ Running in 1.5 s: put the cursor where you want…',
+    "⏳ Exécution dans 1,5 s : placez le curseur à l'endroit voulu…": '⏳ Running in 1.5 s: put the cursor where you want…',
     'Test': 'Test',
     'Les actions « clavier » se testent après « Envoyer au clavier », en appuyant sur la touche.':
         'Keyboard actions are tested after “Send to keyboard”, by pressing the key.',
@@ -107,12 +108,12 @@ EN = {
         'Key combination, or a comma-separated sequence of up to 18: ctrl+c · win+r, n, o, t, e, p, a, d, enter. '
         'Names: enter, esc, tab, space, f1–f24, up, down, left, right, home, end, delete, plus, comma.',
     'Tapé par le clavier lui-même. 18 caractères max, sans touches mortes (ê, ë…). Pour du texte plus long, '
-    'utilise le mode PC.':
+    'utilisez le mode PC.':
         'Typed by the keyboard itself. 18 characters max, no dead keys (ê, ë…). For longer text, use PC mode.',
     'Touche multimédia standard.': 'Standard media key.',
     'Clic ou cran de molette souris.': 'Mouse click or wheel step.',
-    "Texte libre, toute longueur, accents compris. Nécessite l'appli lancée. « Coller » restaure ensuite le texte "
-    "du presse-papiers ; « Frapper » sert pour les applis qui refusent Ctrl+V.":
+    "Texte libre, toute longueur, accents compris. Nécessite que l'application soit lancée. « Coller » restaure ensuite le texte "
+    "du presse-papiers ; « Frapper » sert pour les applications qui refusent Ctrl+V.":
         'Free text, any length, accents included. Requires the app to be running. “Paste” restores the clipboard '
         'text afterwards; “Type” is for apps that refuse Ctrl+V.',
     'Raccourci exécuté par le PC (syntaxe keyboard : ctrl+alt+t, win+h…).':

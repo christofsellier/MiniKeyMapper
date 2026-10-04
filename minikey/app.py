@@ -80,8 +80,8 @@ class ShortcutInput(QWidget):
         self.edit = QLineEdit()
         self.edit.setPlaceholderText(tr("ex. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter"))
         self.button = QPushButton(tr("⏺ Enregistrer"))
-        self.button.setToolTip(tr("Clique puis appuie sur la combinaison et relâche.\n"
-                                  "Elle est capturée même si une autre appli l'utilise déjà."))
+        self.button.setToolTip(tr("Cliquez puis appuyez sur la combinaison et relâchez.\n"
+                                  "Elle est capturée même si une autre application l'utilise déjà."))
         self.button.clicked.connect(self._toggle)
         self.button.setMinimumWidth(self.button.sizeHint().width() + 8)  # texte jamais rogné
         lay.addWidget(self.edit, 1); lay.addWidget(self.button)
@@ -101,7 +101,7 @@ class ShortcutInput(QWidget):
             return
         self._previous = self.edit.text()
         self.edit.clear()
-        self.edit.setPlaceholderText(tr("Appuie sur la combinaison, puis relâche…"))
+        self.edit.setPlaceholderText(tr("Appuyez sur la combinaison, puis relâchez…"))
         self.button.setText(tr("Annuler"))
         self.edit.setStyleSheet("background: #fff3cd;")
         self.recorder.start()
@@ -127,8 +127,8 @@ class ActionDialog(QDialog):
         self.setWindowModality(Qt.WindowModality.WindowModal)
         action = action or {}
 
-        self.mode_device = QRadioButton(tr("Dans le clavier (marche sans l'appli)"))
-        self.mode_pc = QRadioButton(tr("Par l'appli PC (texte, programme, URL…)"))
+        self.mode_device = QRadioButton(tr("Dans le clavier (fonctionne sans l'application)"))
+        self.mode_pc = QRadioButton(tr("Par l'application PC (texte, programme, URL…)"))
         self.mode_none = QRadioButton(tr("Non configuré"))
         group = QButtonGroup(self)
         for b in (self.mode_device, self.mode_pc, self.mode_none):
@@ -153,7 +153,7 @@ class ActionDialog(QDialog):
         self.launch = QLineEdit(); browse = QPushButton(tr("Parcourir…"))
         browse.clicked.connect(self._browse)
         pick = QPushButton(tr("Applications…"))
-        pick.setToolTip(tr("Choisir dans les applis du menu Démarrer (recommandé pour les applis du Store, ex. Teams)"))
+        pick.setToolTip(tr("Choisir parmi les applications du menu Démarrer (recommandé pour les applications du Store, ex. Teams)"))
         pick.clicked.connect(self._pick_app)
         hl.addWidget(self.launch); hl.addWidget(pick); hl.addWidget(browse)
         for w in (self.line, self.shortcut, self.media, self.mouse, launch):
@@ -271,12 +271,12 @@ class ActionDialog(QDialog):
                                 "ctrl+c · win+r, n, o, t, e, p, a, d, enter. Noms : enter, esc, tab, space, "
                                 "f1–f24, up, down, left, right, home, end, delete, plus, comma.",
             ('device', 'text'): "Tapé par le clavier lui-même. 18 caractères max, sans touches mortes "
-                                "(ê, ë…). Pour du texte plus long, utilise le mode PC.",
+                                "(ê, ë…). Pour du texte plus long, utilisez le mode PC.",
             ('device', 'media'): "Touche multimédia standard.",
             ('device', 'mouse'): "Clic ou cran de molette souris.",
-            ('pc', 'text'): "Texte libre, toute longueur, accents compris. Nécessite l'appli lancée. "
+            ('pc', 'text'): "Texte libre, toute longueur, accents compris. Nécessite que l'application soit lancée. "
                             "« Coller » restaure ensuite le texte du presse-papiers ; « Frapper » sert "
-                            "pour les applis qui refusent Ctrl+V.",
+                            "pour les applications qui refusent Ctrl+V.",
             ('pc', 'shortcut'): "Raccourci exécuté par le PC (syntaxe keyboard : ctrl+alt+t, win+h…).",
             ('pc', 'launch'): "Programme, fichier ou commande à lancer.",
             ('pc', 'url'): "Adresse web (http:// ajouté si absent).",
@@ -326,7 +326,7 @@ class ActionDialog(QDialog):
             return
         if a['mode'] == 'pc':
             QTimer.singleShot(1500, lambda: run_action(a))
-            self.status.setText(tr("⏳ Exécution dans 1,5 s : place le curseur où tu veux…"))
+            self.status.setText(tr("⏳ Exécution dans 1,5 s : placez le curseur à l'endroit voulu…"))
         else:
             QMessageBox.information(self, tr("Test"), tr("Les actions « clavier » se testent après "
                                     "« Envoyer au clavier », en appuyant sur la touche."))
@@ -581,7 +581,7 @@ class MainWindow(QWidget):
         side.addWidget(self.device_label)
 
         legend = QLabel("<span style='color:#2e5d3a'>■</span> " + tr("dans le clavier") + " &nbsp; "
-                        "<span style='color:#1f4f80'>■</span> " + tr("par l'appli PC") + " &nbsp; "
+                        "<span style='color:#1f4f80'>■</span> " + tr("par l'application PC") + " &nbsp; "
                         "<span style='color:#444'>■</span> " + tr("non configuré (inchangé à l'envoi)"))
         root.addWidget(legend)
         self.state_label = QLabel(); root.addWidget(self.state_label)
@@ -689,7 +689,7 @@ class MainWindow(QWidget):
             QMessageBox.critical(self, "LED", str(e))
             return
         if self.layer:
-            self.device_label.setText(tr("💡 Envoyé. Passe le clavier sur la couche {n} pour le voir.", n=self.layer + 1))
+            self.device_label.setText(tr("💡 Envoyé. Passez le clavier sur la couche {n} pour le voir.", n=self.layer + 1))
 
     def _drop(self, src_layer, src_slot, dst_slot, copy_):
         """Glisser-déposer : échange (ou copie avec Ctrl) vers la couche affichée."""
@@ -788,7 +788,7 @@ class MainWindow(QWidget):
     def _factory(self):
         if QMessageBox.question(self, tr("Restaurer"), tr("Remettre la couche 1 dans la configuration "
                                 "d'usine (touches a→l, molette 1 = volume, molette 2 = 4/5/6) ?\n"
-                                "Clique ensuite sur « Envoyer au clavier ».")) == QMessageBox.StandardButton.Yes:
+                                "Cliquez ensuite sur « Envoyer au clavier ».")) == QMessageBox.StandardButton.Yes:
             self.profile['layers'][0] = copy.deepcopy(config.FACTORY_LAYER)
             self.tabs.setCurrentIndex(0)
             self._refresh_all()
@@ -801,7 +801,7 @@ class MainWindow(QWidget):
             return
         if self.profile != self.saved:
             answer = QMessageBox.question(
-                self, APP_NAME, tr("L'appli va redémarrer pour changer de langue.\n"
+                self, APP_NAME, tr("L'application va redémarrer pour changer de langue.\n"
                                    "Enregistrer d'abord les modifications en cours ?"),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 | QMessageBox.StandardButton.Cancel)
@@ -872,6 +872,13 @@ def install_qt_translations(app, lang):
         if tr_.load('qtbase_fr', path):
             app.installTranslator(tr_)
             return
+
+
+def open_config_folder():
+    """Ouvre le dossier du profil dans l'Explorateur (pour une sauvegarde, par exemple)."""
+    folder = os.path.dirname(config.PROFILE_PATH)
+    os.makedirs(folder, exist_ok=True)
+    os.startfile(folder)
 
 
 def autostart_command():
@@ -966,6 +973,8 @@ def main():
     auto.setChecked(autostart_enabled())
     auto.toggled.connect(set_autostart)
     help_ = QAction(tr("Aide"), menu); help_.triggered.connect(lambda: HelpWindow.open())
+    folder = QAction(tr("Ouvrir le dossier de configuration"), menu)
+    folder.triggered.connect(open_config_folder)
     quit_ = QAction(tr("Quitter"), menu)
 
     def do_quit():
@@ -973,7 +982,7 @@ def main():
         win.close()
         QApplication.quit()
     quit_.triggered.connect(do_quit)
-    for a in (show, active, auto, help_):
+    for a in (show, active, auto, folder, help_):
         menu.addAction(a)
     menu.addSeparator(); menu.addAction(quit_)
     tray.setContextMenu(menu)
