@@ -7,6 +7,10 @@ USB `1189:8842`). Remplace le logiciel chinois d'origine.
 
 Lancer `dist\MiniKeyMapper.exe` (ou `python MiniKeyMapper.pyw`).
 
+Interface en français ou en anglais (🌐 en bas à droite ; « Auto » suit la langue de Windows).
+Mode d'emploi complet intégré : bouton **❓ Aide** ou touche **F1** (dans la fenêtre d'une touche,
+F1 ouvre directement la section utile).
+
 1. Choisir la couche (onglets Couche 1/2/3 — le bouton latéral du clavier change de couche).
 2. Cliquer sur une touche ou une action de molette (⟲ gauche, ● appui, ⟳ droite).
    Glisser une touche sur une autre échange leurs configurations ; **Ctrl + glisser**
@@ -55,6 +59,8 @@ Forme brute possible : `<0x04>` = code d'usage HID.
 | `minikey/config.py` | Profil, import v1, attribution des déclencheurs F13–F24 |
 | `minikey/listener.py` | Hook clavier global, exécution des actions PC |
 | `minikey/app.py` | Interface PyQt6 + icône de barre des tâches |
+| `minikey/i18n.py`, `i18n_en.py` | Traductions (français = source, dictionnaire anglais) |
+| `minikey/help/` | Mode d'emploi HTML (FR et EN) |
 
 Construction de l'exe : `python -m PyInstaller --noconfirm MiniKeyMapper.spec`
 

@@ -1,0 +1,197 @@
+<html>
+<head>
+<style>
+body { font-family: 'Segoe UI'; font-size: 10pt; color: #222; }
+h1 { font-size: 17pt; color: #1f4f80; }
+h2 { font-size: 13pt; color: #1f4f80; margin-top: 18px; border-bottom: 1px solid #ccc; }
+h3 { font-size: 11pt; margin-top: 12px; }
+code { background: #f0f0f0; font-family: Consolas; }
+table { border-collapse: collapse; }
+th { background: #e8eef5; text-align: left; }
+td, th { border: 1px solid #ccc; padding: 4px 8px; }
+.note { background: #fff8e1; border-left: 4px solid #ffb300; padding: 6px; }
+.green { color: #2e5d3a; font-weight: bold; }
+.blue { color: #1f4f80; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>MiniKeyMapper — user guide</h1>
+<p>MiniKeyMapper configures your mini keyboard (12 keys and 2 knobs): each key can send a shortcut,
+type text, launch a program, open a web page, change the volume…</p>
+
+<p><b>Contents</b><br>
+<a href="#start">1. Getting started</a><br>
+<a href="#screen">2. The main window</a><br>
+<a href="#modes">3. The two modes: “stored in keyboard” or “run by PC app”</a><br>
+<a href="#edit">4. Configuring a key</a><br>
+<a href="#shortcut">5. Shortcuts and sequences</a><br>
+<a href="#text">6. Typing text</a><br>
+<a href="#launch">7. Launching a program or opening a web page</a><br>
+<a href="#knobs">8. The knobs</a><br>
+<a href="#layers">9. Layers</a><br>
+<a href="#leds">10. LEDs</a><br>
+<a href="#organize">11. Reorganizing: drag and drop, copy, clear</a><br>
+<a href="#send">12. Sending to the keyboard and saving</a><br>
+<a href="#tray">13. The system tray icon</a><br>
+<a href="#limits">14. Limitations and troubleshooting</a></p>
+
+<a name="start"></a><h2>1. Getting started</h2>
+<ol>
+<li>Plug in the mini keyboard: at the bottom right, the app shows <b>🟢 Keyboard connected</b>.</li>
+<li>Click a key in the picture to open its settings window.</li>
+<li>Choose the mode, the action type and the value, then click <b>OK</b>.</li>
+<li>Click <b>⬇ Send to keyboard</b>. The keyboard is only programmed at this point.</li>
+<li>Press the key on the mini keyboard to check.</li>
+</ol>
+<p class="note">Keep the app running (it goes to the system tray when you close the window):
+<span class="blue">run by PC app</span> actions only work while it is running.</p>
+
+<a name="screen"></a><h2>2. The main window</h2>
+<ul>
+<li><b>Layer 1 / 2 / 3 tabs</b>: the keyboard's three sets of settings (see <a href="#layers">Layers</a>).</li>
+<li><b>LEDs for this layer</b>: keyboard lighting for the displayed layer (see <a href="#leds">LEDs</a>).</li>
+<li><b>The 12 keys</b>, numbered as on the keyboard, and the <b>2 knobs</b> with three actions
+each: ⟲ turn left, ● press, ⟳ turn right.</li>
+<li><b>Key colour</b>: <span class="green">green</span> = action stored in the keyboard,
+<span class="blue">blue</span> = action run by the PC app, grey = not configured.</li>
+<li><b>Right panel</b>: send to keyboard, save, layer tools, language, connection status.</li>
+<li><b>Status line</b> (bottom): shows unsaved changes or changes not yet sent to the keyboard.</li>
+</ul>
+
+<a name="modes"></a><h2>3. The two modes</h2>
+<table>
+<tr><th></th><th><span class="green">Stored in keyboard</span></th><th><span class="blue">Run by PC app</span></th></tr>
+<tr><td>Works without the app</td><td>Yes, even on another PC</td><td>No, the app must be running</td></tr>
+<tr><td>Possible actions</td><td>Shortcut or sequence (18 max), short text (18 characters),
+media, mouse</td><td>Text of any length, shortcut, launch a program, open a URL</td></tr>
+<tr><td>Accents and special characters</td><td>Limited (no dead keys such as ê)</td><td>All</td></tr>
+</table>
+<p><b>How does PC mode work?</b> The key is programmed to send a key nobody uses (F13 to F24, sometimes
+with Ctrl or Shift). The app intercepts that key and runs the action. There is nothing to set up:
+it is done automatically when sending to the keyboard.</p>
+
+<a name="edit"></a><h2>4. Configuring a key</h2>
+<ol>
+<li>Click the key (or a knob action).</li>
+<li>Choose the mode: <b>Stored in the keyboard</b>, <b>Run by the PC app</b> or <b>Not configured</b>.</li>
+<li>Choose the action <b>type</b>, then the <b>value</b>.</li>
+<li>The message below the fields says whether the value is <b>✅ Valid</b>; otherwise it explains why.</li>
+<li><b>Test action</b> runs a PC action after 1.5 s (put the cursor where you want).
+A keyboard action is tested after sending, by pressing the key.</li>
+</ol>
+<p><b>Not configured</b>: the key is left unchanged when sending (it keeps what it did before).</p>
+
+<a name="shortcut"></a><h2>5. Shortcuts and sequences</h2>
+<h3>Recording a shortcut</h3>
+<p>Click <b>⏺ Record</b>, press the combination (e.g. Ctrl+Shift+S) and release it.
+It is captured <b>without triggering</b> its usual function, even if another app uses it
+(screenshot tools, voice typing…). Modifier-only combinations (e.g. Ctrl+Win) are accepted.</p>
+<h3>Typing a shortcut by hand</h3>
+<ul>
+<li>Combination: keys joined with <code>+</code>: <code>ctrl+c</code>, <code>ctrl+shift+esc</code>, <code>win+h</code></li>
+<li>Sequence: steps separated by commas, up to 18: <code>win+r, n, o, t, e, p, a, d, enter</code></li>
+<li>Modifiers: <code>ctrl</code>, <code>shift</code>, <code>alt</code>, <code>win</code> (and <code>rctrl</code>, <code>rshift</code>, <code>ralt</code>, <code>rwin</code>)</li>
+<li>Key names: <code>enter</code>, <code>esc</code>, <code>tab</code>, <code>space</code>, <code>backspace</code>,
+<code>delete</code>, <code>insert</code>, <code>home</code>, <code>end</code>, <code>pageup</code>, <code>pagedown</code>,
+<code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>, <code>f1</code> to <code>f24</code>,
+<code>printscreen</code>, <code>capslock</code>, <code>menu</code></li>
+<li>For the <code>+</code> key write <code>plus</code>; for the comma write <code>comma</code>.</li>
+<li><b>Delay between keystrokes</b> option (keyboard mode): pause between the steps of a sequence, up to 6,000 ms.</li>
+</ul>
+<p class="note">Letters are interpreted with your Windows keyboard layout (AZERTY, QWERTY…) at the time of sending:
+<code>ctrl+a</code> really gives Ctrl+A. If you change layout, send the configuration to the keyboard again.</p>
+
+<a name="text"></a><h2>6. Typing text</h2>
+<ul>
+<li><b>Short text (keyboard mode)</b>: up to 18 characters, typed by the keyboard itself, without the app.
+Dead-key characters (ê, ë, ô…) are not possible.</li>
+<li><b>Text (PC mode)</b>: any length, any character, emojis included.
+<ul>
+<li><b>Paste via clipboard</b> (recommended): the text is pasted at once, then the previous clipboard
+text is restored. A copied image or file would be lost.</li>
+<li><b>Type character by character</b>: for the rare apps that refuse Ctrl+V.</li>
+</ul></li>
+</ul>
+
+<a name="launch"></a><h2>7. Launching a program or opening a web page</h2>
+<ul>
+<li><b>Applications…</b> (recommended): pick the app from the Start menu list, with search.
+For Microsoft Store apps (Teams, Calculator…), this is the only method that survives their updates.</li>
+<li><b>Browse…</b>: pick a program or a file (document, shortcut, script…).</li>
+<li>You can also type a command.</li>
+<li><b>Open a URL</b>: the address opens in your browser; <code>http://</code> is added if needed.</li>
+</ul>
+
+<a name="knobs"></a><h2>8. The knobs</h2>
+<p>Each knob has three independent actions: <b>⟲ turn left</b>, <b>● press</b>, <b>⟳ turn right</b>.
+A turn action fires at each notch. Examples: volume down/mute/volume up, previous/next tab
+(<code>ctrl+shift+tab</code> / <code>ctrl+tab</code>), scrolling (mouse: wheel up / down).</p>
+
+<a name="layers"></a><h2>9. Layers</h2>
+<p>The keyboard stores <b>three layers</b>, i.e. three complete sets of settings. The keyboard's layer button
+switches between them. In the app, the <b>Layer 1 / 2 / 3</b> tabs let you configure them.
+Each layer also has its own LED setting.</p>
+
+<a name="leds"></a><h2>10. LEDs</h2>
+<p>The setting applies to the <b>whole keyboard</b>, for the displayed layer:</p>
+<ul>
+<li><b>Unchanged</b>: the app does not touch the LEDs.</li>
+<li><b>Off</b>.</li>
+<li><b>Steady backlight</b>: white, red, orange, yellow, green, cyan, blue or purple.</li>
+<li><b>Light up pressed key</b>, <b>Shock effect</b>, <b>Shock 2 effect</b>: coloured effects on key press.</li>
+</ul>
+<p><b>Try</b> applies the setting right away (for layers 2 and 3, switch the keyboard to that layer to see it).
+It is then sent with everything else by <b>Send to keyboard</b>.</p>
+<p class="note">Keyboard limitations: no per-key colour, no “steady backlight + press effect” combination,
+and effects react to both press <i>and</i> release.</p>
+
+<a name="organize"></a><h2>11. Reorganizing</h2>
+<ul>
+<li><b>Drag</b> a key onto another: their settings are <b>swapped</b> (onto an empty key: moved).</li>
+<li><b>Ctrl + drag</b>: <b>copy</b>, the original key keeps its setting.</li>
+<li>While dragging, hover over a layer tab to drop onto another layer.</li>
+<li><b>Copy layer…</b>: copies the whole layer (keys and LEDs) to another layer.</li>
+<li><b>Clear layer</b>: sets every key of the layer back to “not configured”.</li>
+<li><b>Factory reset (layer 1)</b>: original settings (keys a→l, knob 1 = volume, knob 2 = 4/5/6).</li>
+</ul>
+
+<a name="send"></a><h2>12. Sending to the keyboard and saving</h2>
+<ul>
+<li><b>⬇ Send to keyboard</b>: programs the keyboard with all layers, then saves the configuration.
+“Not configured” keys are left unchanged.</li>
+<li><b>💾 Save</b>: saves the configuration without programming the keyboard.</li>
+<li>The configuration is stored in <code>profil.json</code>, next to MiniKeyMapper.exe:
+copy this file to keep a backup.</li>
+<li>The keyboard cannot send its configuration back to the app: the file is the reference.</li>
+</ul>
+
+<a name="tray"></a><h2>13. The system tray icon</h2>
+<p>Closing the window sends the app to the system tray (next to the clock). Click the icon to reopen it.
+Right-click:</p>
+<ul>
+<li><b>PC actions enabled</b>: untick to pause PC actions temporarily.</li>
+<li><b>Start with Windows</b>: the app starts minimized each time you log in.</li>
+<li><b>Help</b>: opens this guide.</li>
+<li><b>Quit</b>: really closes the app.</li>
+</ul>
+<p>Starting MiniKeyMapper while it is already running simply reopens its window (one instance at a time).
+The language is chosen at the bottom right of the window (🌐); the app restarts to apply it.</p>
+
+<a name="limits"></a><h2>14. Limitations and troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Solution</th></tr>
+<tr><td>🔴 Keyboard not detected</td><td>Unplug and replug the keyboard, try another USB port.</td></tr>
+<tr><td>A PC-mode key does nothing</td><td>Check that the app is running (tray icon) and that “PC actions enabled”
+is ticked. Did you click “Send to keyboard” after the change?</td></tr>
+<tr><td>A letter is wrong</td><td>The keyboard layout changed since sending: send the configuration again.</td></tr>
+<tr><td>Text incomplete or scrambled</td><td>Use the “Paste via clipboard” method.</td></tr>
+<tr><td>A Store app no longer launches</td><td>Pick it again with the “Applications…” button.</td></tr>
+<tr><td>“Too many PC actions”</td><td>48 PC actions maximum in total across the three layers.</td></tr>
+</table>
+<p><b>Known limitations</b>: Ctrl+Alt+Del cannot be recorded; keys F13 to F24 are reserved for PC actions;
+keyboard-mode text is limited to 18 characters without dead keys.</p>
+
+<p style="color:#888; margin-top: 20px;">MiniKeyMapper {version} — CH57x keyboard (USB 1189:8842).</p>
+</body>
+</html>

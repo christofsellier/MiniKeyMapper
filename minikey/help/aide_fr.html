@@ -1,0 +1,197 @@
+<html>
+<head>
+<style>
+body { font-family: 'Segoe UI'; font-size: 10pt; color: #222; }
+h1 { font-size: 17pt; color: #1f4f80; }
+h2 { font-size: 13pt; color: #1f4f80; margin-top: 18px; border-bottom: 1px solid #ccc; }
+h3 { font-size: 11pt; margin-top: 12px; }
+code { background: #f0f0f0; font-family: Consolas; }
+table { border-collapse: collapse; }
+th { background: #e8eef5; text-align: left; }
+td, th { border: 1px solid #ccc; padding: 4px 8px; }
+.note { background: #fff8e1; border-left: 4px solid #ffb300; padding: 6px; }
+.green { color: #2e5d3a; font-weight: bold; }
+.blue { color: #1f4f80; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>MiniKeyMapper — mode d'emploi</h1>
+<p>MiniKeyMapper configure ton mini-clavier (12 touches et 2 molettes) : chaque touche peut
+taper un raccourci, du texte, lancer un programme, ouvrir une page web, régler le volume…</p>
+
+<p><b>Sommaire</b><br>
+<a href="#start">1. Premiers pas</a><br>
+<a href="#screen">2. L'écran principal</a><br>
+<a href="#modes">3. Les deux modes : « dans le clavier » ou « par l'appli PC »</a><br>
+<a href="#edit">4. Configurer une touche</a><br>
+<a href="#shortcut">5. Raccourcis et séquences</a><br>
+<a href="#text">6. Taper du texte</a><br>
+<a href="#launch">7. Lancer un programme ou ouvrir une page web</a><br>
+<a href="#knobs">8. Les molettes</a><br>
+<a href="#layers">9. Les couches</a><br>
+<a href="#leds">10. Les LED</a><br>
+<a href="#organize">11. Réorganiser : glisser-déposer, copier, vider</a><br>
+<a href="#send">12. Envoyer au clavier et enregistrer</a><br>
+<a href="#tray">13. L'icône de la barre des tâches</a><br>
+<a href="#limits">14. Limites et dépannage</a></p>
+
+<a name="start"></a><h2>1. Premiers pas</h2>
+<ol>
+<li>Branche le mini-clavier : en bas à droite, l'appli affiche <b>🟢 Clavier connecté</b>.</li>
+<li>Clique sur une touche de l'image pour ouvrir sa fenêtre de réglage.</li>
+<li>Choisis le mode, le type d'action et la valeur, puis clique sur <b>OK</b>.</li>
+<li>Clique sur <b>⬇ Envoyer au clavier</b>. C'est seulement à ce moment que le clavier est programmé.</li>
+<li>Appuie sur la touche du mini-clavier pour vérifier.</li>
+</ol>
+<p class="note">Laisse l'appli tourner (elle se range dans la barre des tâches quand tu fermes la fenêtre) :
+les actions <span class="blue">par l'appli PC</span> ne fonctionnent que si elle est lancée.</p>
+
+<a name="screen"></a><h2>2. L'écran principal</h2>
+<ul>
+<li><b>Onglets Couche 1 / 2 / 3</b> : les trois jeux de réglages du clavier (voir <a href="#layers">Couches</a>).</li>
+<li><b>LED de cette couche</b> : éclairage du clavier pour la couche affichée (voir <a href="#leds">LED</a>).</li>
+<li><b>Les 12 touches</b>, numérotées comme sur le clavier, et les <b>2 molettes</b> avec trois actions
+chacune : ⟲ rotation gauche, ● appui, ⟳ rotation droite.</li>
+<li><b>Couleur d'une touche</b> : <span class="green">vert</span> = action stockée dans le clavier,
+<span class="blue">bleu</span> = action exécutée par l'appli PC, gris = non configurée.</li>
+<li><b>Panneau de droite</b> : envoi au clavier, enregistrement, gestion des couches, langue, état de connexion.</li>
+<li><b>Ligne d'état</b> (en bas) : indique s'il reste des modifications non enregistrées ou pas encore envoyées.</li>
+</ul>
+
+<a name="modes"></a><h2>3. Les deux modes</h2>
+<table>
+<tr><th></th><th><span class="green">Dans le clavier</span></th><th><span class="blue">Par l'appli PC</span></th></tr>
+<tr><td>Fonctionne sans l'appli</td><td>Oui, et même sur un autre PC</td><td>Non, l'appli doit tourner</td></tr>
+<tr><td>Actions possibles</td><td>Raccourci ou séquence (18 max), texte court (18 caractères),
+multimédia, souris</td><td>Texte de toute longueur, raccourci, lancer un programme, ouvrir une URL</td></tr>
+<tr><td>Accents et caractères spéciaux</td><td>Limités (pas de touches mortes comme ê)</td><td>Tous</td></tr>
+</table>
+<p><b>Comment marche le mode PC ?</b> La touche est programmée pour envoyer une touche que personne
+n'utilise (F13 à F24, parfois avec Ctrl ou Maj). L'appli intercepte cette touche et exécute l'action.
+Tu n'as rien à régler : c'est automatique lors de l'envoi au clavier.</p>
+
+<a name="edit"></a><h2>4. Configurer une touche</h2>
+<ol>
+<li>Clique sur la touche (ou sur une action de molette).</li>
+<li>Choisis le mode : <b>Dans le clavier</b>, <b>Par l'appli PC</b> ou <b>Non configuré</b>.</li>
+<li>Choisis le <b>type</b> d'action, puis la <b>valeur</b>.</li>
+<li>Le message sous les champs indique si la valeur est <b>✅ Valide</b> ; sinon, il explique pourquoi.</li>
+<li><b>Tester l'action</b> exécute une action PC après 1,5 s (place le curseur où tu veux).
+Une action « clavier » se teste après l'envoi, en appuyant sur la touche.</li>
+</ol>
+<p><b>Non configuré</b> : la touche n'est pas modifiée lors de l'envoi (elle garde ce qu'elle faisait avant).</p>
+
+<a name="shortcut"></a><h2>5. Raccourcis et séquences</h2>
+<h3>Enregistrer un raccourci</h3>
+<p>Clique sur <b>⏺ Enregistrer</b>, appuie sur la combinaison (par exemple Ctrl+Maj+S) puis relâche.
+La combinaison est capturée <b>sans déclencher</b> sa fonction habituelle, même si une autre appli l'utilise
+(Greenshot, prise vocale…). Les combinaisons de modificateurs seuls (ex. Ctrl+Win) sont acceptées.</p>
+<h3>Écrire un raccourci à la main</h3>
+<ul>
+<li>Combinaison : touches reliées par <code>+</code> : <code>ctrl+c</code>, <code>ctrl+shift+esc</code>, <code>win+h</code></li>
+<li>Séquence : étapes séparées par des virgules, jusqu'à 18 : <code>win+r, n, o, t, e, p, a, d, enter</code></li>
+<li>Modificateurs : <code>ctrl</code>, <code>shift</code>, <code>alt</code>, <code>win</code> (et <code>rctrl</code>, <code>rshift</code>, <code>ralt</code>, <code>rwin</code>)</li>
+<li>Noms de touches : <code>enter</code>, <code>esc</code>, <code>tab</code>, <code>space</code>, <code>backspace</code>,
+<code>delete</code>, <code>insert</code>, <code>home</code>, <code>end</code>, <code>pageup</code>, <code>pagedown</code>,
+<code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>, <code>f1</code> à <code>f24</code>,
+<code>printscreen</code>, <code>capslock</code>, <code>menu</code></li>
+<li>Pour la touche <code>+</code> écris <code>plus</code>, pour la virgule écris <code>comma</code>.</li>
+<li>Option <b>Délai entre frappes</b> (mode clavier) : pause entre les étapes d'une séquence, jusqu'à 6 000 ms.</li>
+</ul>
+<p class="note">Les lettres sont comprises selon ta disposition Windows (AZERTY, QWERTY…) au moment de l'envoi :
+<code>ctrl+a</code> donne bien Ctrl+A. Si tu changes de disposition, renvoie la configuration au clavier.</p>
+
+<a name="text"></a><h2>6. Taper du texte</h2>
+<ul>
+<li><b>Texte court (mode clavier)</b> : jusqu'à 18 caractères, tapés par le clavier lui-même, sans l'appli.
+Les caractères à touche morte (ê, ë, ô…) ne sont pas possibles.</li>
+<li><b>Texte (mode PC)</b> : toute longueur, tous les caractères, emojis compris.
+<ul>
+<li><b>Coller via le presse-papiers</b> (recommandé) : le texte est collé d'un coup, puis l'ancien texte du
+presse-papiers est remis. Une image ou un fichier copié serait perdu.</li>
+<li><b>Frapper caractère par caractère</b> : pour les rares applis qui refusent Ctrl+V.</li>
+</ul></li>
+</ul>
+
+<a name="launch"></a><h2>7. Lancer un programme ou ouvrir une page web</h2>
+<ul>
+<li><b>Applications…</b> (recommandé) : choisis l'appli dans la liste du menu Démarrer, avec une recherche.
+Pour les applis du Microsoft Store (Teams, Calculatrice…), c'est la seule méthode qui résiste à leurs mises à jour.</li>
+<li><b>Parcourir…</b> : choisis un programme ou un fichier (document, raccourci, script…).</li>
+<li>Tu peux aussi écrire une commande.</li>
+<li><b>Ouvrir une URL</b> : l'adresse s'ouvre dans ton navigateur ; <code>http://</code> est ajouté si besoin.</li>
+</ul>
+
+<a name="knobs"></a><h2>8. Les molettes</h2>
+<p>Chaque molette a trois actions indépendantes : <b>⟲ rotation à gauche</b>, <b>● appui</b>, <b>⟳ rotation à droite</b>.
+Une action de rotation se déclenche à chaque cran. Exemples : volume −/muet/volume +, onglet précédent/suivant
+(<code>ctrl+shift+tab</code> / <code>ctrl+tab</code>), défilement (souris : molette vers le haut / le bas).</p>
+
+<a name="layers"></a><h2>9. Les couches</h2>
+<p>Le clavier mémorise <b>trois couches</b>, c'est-à-dire trois jeux de réglages complets. Le bouton de couche
+du clavier passe de l'une à l'autre. Dans l'appli, les onglets <b>Couche 1 / 2 / 3</b> permettent de les
+configurer. Chaque couche a aussi son propre réglage LED.</p>
+
+<a name="leds"></a><h2>10. Les LED</h2>
+<p>Le réglage s'applique à <b>tout le clavier</b>, pour la couche affichée :</p>
+<ul>
+<li><b>Inchangé</b> : l'appli ne modifie pas les LED.</li>
+<li><b>Éteintes</b>.</li>
+<li><b>Rétroéclairage fixe</b> : blanc, rouge, orange, jaune, vert, cyan, bleu ou violet.</li>
+<li><b>Allumage de la touche pressée</b>, <b>Effet choc</b>, <b>Effet choc 2</b> : effets à l'appui, en couleur.</li>
+</ul>
+<p><b>Essayer</b> applique le réglage tout de suite (pour les couches 2 et 3, passe le clavier sur cette couche
+pour le voir). Il est ensuite envoyé avec le reste par <b>Envoyer au clavier</b>.</p>
+<p class="note">Limites du clavier : pas de couleur différente par touche, pas de combinaison « fond fixe + effet à
+l'appui », et les effets réagissent à l'appui <i>et</i> au relâchement.</p>
+
+<a name="organize"></a><h2>11. Réorganiser</h2>
+<ul>
+<li><b>Glisser</b> une touche sur une autre : leurs réglages sont <b>échangés</b> (vers une touche vide : déplacement).</li>
+<li><b>Ctrl + glisser</b> : <b>copie</b>, la touche d'origine garde son réglage.</li>
+<li>Pendant le glisser, survole un onglet de couche pour déposer sur une autre couche.</li>
+<li><b>Copier la couche…</b> : recopie toute la couche (touches et LED) vers une autre couche.</li>
+<li><b>Vider la couche</b> : remet toutes les touches de la couche en « non configuré ».</li>
+<li><b>Restaurer usine (couche 1)</b> : réglages d'origine (touches a→l, molette 1 = volume, molette 2 = 4/5/6).</li>
+</ul>
+
+<a name="send"></a><h2>12. Envoyer au clavier et enregistrer</h2>
+<ul>
+<li><b>⬇ Envoyer au clavier</b> : programme le clavier avec toutes les couches, puis enregistre la configuration.
+Les touches « non configurées » ne sont pas modifiées.</li>
+<li><b>💾 Enregistrer</b> : sauvegarde la configuration sans programmer le clavier.</li>
+<li>La configuration est stockée dans <code>profil.json</code>, à côté de MiniKeyMapper.exe :
+copie ce fichier pour en garder une sauvegarde.</li>
+<li>Le clavier ne peut pas renvoyer sa configuration à l'appli : c'est le fichier qui fait foi.</li>
+</ul>
+
+<a name="tray"></a><h2>13. L'icône de la barre des tâches</h2>
+<p>Fermer la fenêtre range l'appli dans la barre des tâches (à côté de l'horloge). Clic sur l'icône : rouvrir.
+Clic droit :</p>
+<ul>
+<li><b>Actions PC actives</b> : décoche pour suspendre temporairement les actions PC.</li>
+<li><b>Lancer au démarrage de Windows</b> : l'appli démarre, réduite, à chaque ouverture de session.</li>
+<li><b>Aide</b> : ouvre ce mode d'emploi.</li>
+<li><b>Quitter</b> : ferme vraiment l'appli.</li>
+</ul>
+<p>Relancer MiniKeyMapper alors qu'il tourne déjà rouvre simplement sa fenêtre (une seule instance à la fois).
+La langue se choisit en bas à droite de la fenêtre (🌐) ; l'appli redémarre pour l'appliquer.</p>
+
+<a name="limits"></a><h2>14. Limites et dépannage</h2>
+<table>
+<tr><th>Problème</th><th>Solution</th></tr>
+<tr><td>🔴 Clavier non détecté</td><td>Débranche et rebranche le clavier, essaie un autre port USB.</td></tr>
+<tr><td>Une touche en mode PC ne fait rien</td><td>Vérifie que l'appli tourne (icône dans la barre des tâches) et
+que « Actions PC actives » est coché. As-tu bien cliqué sur « Envoyer au clavier » après la modification ?</td></tr>
+<tr><td>Une lettre n'est pas la bonne</td><td>La disposition clavier a changé depuis l'envoi : renvoie la configuration.</td></tr>
+<tr><td>Texte incomplet ou mélangé</td><td>Utilise la méthode « Coller via le presse-papiers ».</td></tr>
+<tr><td>Un programme du Store ne se lance plus</td><td>Rechoisis-le avec le bouton « Applications… ».</td></tr>
+<tr><td>« Trop d'actions PC »</td><td>48 actions PC maximum au total sur les trois couches.</td></tr>
+</table>
+<p><b>Limites connues</b> : Ctrl+Alt+Suppr ne peut pas être enregistré ; les touches F13 à F24 sont réservées
+aux actions PC ; le texte en mode clavier est limité à 18 caractères sans touches mortes.</p>
+
+<p style="color:#888; margin-top: 20px;">MiniKeyMapper {version} — clavier CH57x (USB 1189:8842).</p>
+</body>
+</html>

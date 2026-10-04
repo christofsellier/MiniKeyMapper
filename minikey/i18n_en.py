@@ -6,6 +6,10 @@ EN = {
     'Actions PC actives': 'PC actions enabled',
     'Lancer au démarrage de Windows': 'Start with Windows',
     'Quitter': 'Quit',
+    'Aide': 'Help',
+    '❓ Aide': '❓ Help',
+    "MiniKeyMapper — mode d'emploi": 'MiniKeyMapper — user guide',
+    'Aide introuvable : {e}': 'Help not found: {e}',
     'Action échouée : {msg}': 'Action failed: {msg}',
     "MiniKeyMapper reste actif dans la barre des tâches. Clic droit sur l'icône → Quitter pour le fermer.":
         'MiniKeyMapper keeps running in the system tray. Right-click the icon → Quit to close it.',

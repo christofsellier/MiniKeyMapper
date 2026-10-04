@@ -7,13 +7,13 @@ import threading
 from functools import partial
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QObject, QMimeData, QProcess, QTranslator, QLibraryInfo
-from PyQt6.QtGui import QIcon, QFont, QAction, QPixmap, QColor, QDrag
+from PyQt6.QtGui import QIcon, QFont, QAction, QPixmap, QColor, QDrag, QShortcut, QKeySequence
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QPushButton, QVBoxLayout, QGridLayout, QHBoxLayout,
     QFileDialog, QLabel, QLineEdit, QComboBox, QMessageBox, QDialog,
     QDialogButtonBox, QFrame, QRadioButton, QButtonGroup, QSpinBox, QStackedWidget,
-    QSystemTrayIcon, QMenu, QTabBar, QFormLayout, QListWidget, QListWidgetItem,
+    QSystemTrayIcon, QMenu, QTabBar, QFormLayout, QListWidget, QListWidgetItem, QTextBrowser,
 )
 
 from . import apps, config, device
@@ -26,6 +26,8 @@ BASE_PATH = getattr(sys, '_MEIPASS', config.APP_DIR)
 ICON_PATH = os.path.join(BASE_PATH, 'mkm.ico')
 RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 APP_NAME = 'MiniKeyMapper'
+APP_VERSION = '2.1'
+HELP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'help')
 
 SHORT_KINDS = {
     ('device', 'keys'): 'Raccourci', ('device', 'text'): 'Texte', ('device', 'media'): 'Média',
@@ -120,6 +122,8 @@ class ActionDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setMinimumWidth(460)
+        # Modal pour la fenêtre principale seulement : l'aide (F1) reste utilisable à côté
+        self.setWindowModality(Qt.WindowModality.WindowModal)
         action = action or {}
 
         self.mode_device = QRadioButton(tr("Dans le clavier (marche sans l'appli)"))
@@ -175,6 +179,10 @@ class ActionDialog(QDialog):
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         self.buttons.addButton(test, QDialogButtonBox.ButtonRole.ActionRole)
+        help_btn = QPushButton(tr("Aide"))
+        help_btn.clicked.connect(self._help)
+        self.buttons.addButton(help_btn, QDialogButtonBox.ButtonRole.HelpRole)
+        QShortcut(QKeySequence('F1'), self, activated=self._help)
 
         lay = QVBoxLayout(self)
         lay.setSizeConstraint(QVBoxLayout.SizeConstraint.SetMinimumSize)
@@ -322,6 +330,12 @@ class ActionDialog(QDialog):
             QMessageBox.information(self, tr("Test"), tr("Les actions « clavier » se testent après "
                                     "« Envoyer au clavier », en appuyant sur la touche."))
 
+    def _help(self):
+        kind = self.kind.currentData() if self._mode() else None
+        section = {'keys': 'shortcut', 'shortcut': 'shortcut', 'text': 'text',
+                   'launch': 'launch', 'url': 'launch'}.get(kind, 'edit')
+        HelpWindow.open(section)
+
     def accept(self):
         if self._validate():
             super().accept()
@@ -370,6 +384,40 @@ class AppPicker(QDialog):
             # Applis classiques : AppID = chemin de l'exe, on garde le chemin direct si possible
             self.selected = app_id if os.path.exists(app_id) else apps.APPS_PREFIX + app_id
             self.accept()
+
+
+class HelpWindow(QDialog):
+    """Mode d'emploi (HTML), non modal, avec sommaire cliquable."""
+
+    _instance = None
+
+    def __init__(self):
+        super().__init__(None)
+        self.setWindowTitle(tr("MiniKeyMapper — mode d'emploi"))
+        if os.path.exists(ICON_PATH):
+            self.setWindowIcon(QIcon(ICON_PATH))
+        self.resize(760, 680)
+        self.browser = QTextBrowser()
+        self.browser.setOpenExternalLinks(True)
+        lay = QVBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.addWidget(self.browser)
+        name = 'aide_fr.html' if i18n.language() == 'fr' else 'help_en.html'
+        try:
+            with open(os.path.join(HELP_DIR, name), encoding='utf-8') as f:
+                html = f.read().replace('{version}', APP_VERSION)
+        except OSError as e:
+            html = f"<p>{tr('Aide introuvable : {e}', e=e)}</p>"
+        self.browser.setHtml(html)
+
+    @classmethod
+    def open(cls, section=None):
+        if cls._instance is None:
+            cls._instance = cls()
+        win = cls._instance
+        win.show(); win.raise_(); win.activateWindow()
+        if section:
+            win.browser.scrollToAnchor(section)
+        else:
+            win.browser.verticalScrollBar().setValue(0)
 
 
 class Signals(QObject):
@@ -460,7 +508,7 @@ class MainWindow(QWidget):
         self.tray = None
         self._hinted = False
 
-        self.setWindowTitle(APP_NAME)
+        self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
         if os.path.exists(ICON_PATH):
             self.setWindowIcon(QIcon(ICON_PATH))
         self.setStyleSheet(STYLE)
@@ -513,7 +561,8 @@ class MainWindow(QWidget):
         side = QVBoxLayout(); top.addLayout(side, 1)
         for label, fn in [("⬇ Envoyer au clavier", self._flash), ("💾 Enregistrer", self._save),
                           ("Copier la couche…", self._copy_layer), ("Vider la couche", self._clear_layer),
-                          ("Restaurer usine (couche 1)", self._factory)]:
+                          ("Restaurer usine (couche 1)", self._factory),
+                          ("❓ Aide", lambda: HelpWindow.open())]:
             b = QPushButton(tr(label)); b.setProperty('class', 'side'); b.clicked.connect(fn)
             side.addWidget(b)
         side.addStretch()
@@ -540,6 +589,7 @@ class MainWindow(QWidget):
         self.led_test.setEnabled(self._current_led() is not None)
         self._refresh_all()
         self._apply_listener(self.profile)
+        QShortcut(QKeySequence('F1'), self, activated=lambda: HelpWindow.open())
         self.timer = QTimer(self); self.timer.timeout.connect(self._poll_device); self.timer.start(2000)
         self._poll_device()
 
@@ -914,6 +964,7 @@ def main():
     auto = QAction(tr("Lancer au démarrage de Windows"), menu, checkable=True)
     auto.setChecked(autostart_enabled())
     auto.toggled.connect(set_autostart)
+    help_ = QAction(tr("Aide"), menu); help_.triggered.connect(lambda: HelpWindow.open())
     quit_ = QAction(tr("Quitter"), menu)
 
     def do_quit():
@@ -921,7 +972,7 @@ def main():
         win.close()
         QApplication.quit()
     quit_.triggered.connect(do_quit)
-    for a in (show, active, auto):
+    for a in (show, active, auto, help_):
         menu.addAction(a)
     menu.addSeparator(); menu.addAction(quit_)
     tray.setContextMenu(menu)

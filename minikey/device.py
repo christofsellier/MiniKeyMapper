@@ -104,7 +104,9 @@ def parse_accord(text):
             continue
         if code:
             raise ValueError(tr("une seule touche non-modificatrice par accord : {t}", t=repr(text)))
-        if len(part) > 1 and low in KEY_CODES:
+        # plus/comma/minus désignent le CARACTÈRE (traduit selon la disposition), pas la
+        # position QWERTY : en AZERTY, la position « comma » est la touche « ; ».
+        if len(part) > 1 and low in KEY_CODES and low not in CHAR_ALIASES:
             code = KEY_CODES[low]
         elif low.startswith('<') and low.endswith('>'):
             code = int(low[1:-1], 0)
