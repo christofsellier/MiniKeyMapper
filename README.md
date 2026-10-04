@@ -1,0 +1,78 @@
+# MiniKeyMapper v2
+
+Logiciel de configuration pour mini-clavier CH57x (12 touches + 2 molettes,
+USB `1189:8842`). Remplace le logiciel chinois d'origine.
+
+## Utilisation
+
+Lancer `dist\MiniKeyMapper.exe` (ou `python MiniKeyMapper.pyw`).
+
+1. Choisir la couche (onglets Couche 1/2/3 — le bouton latéral du clavier change de couche).
+2. Cliquer sur une touche ou une action de molette (⟲ gauche, ● appui, ⟳ droite).
+   Glisser une touche sur une autre échange leurs configurations ; **Ctrl + glisser**
+   copie. Survoler un onglet de couche pendant le glisser permet de déposer sur une autre couche.
+3. Choisir le mode :
+   - **Dans le clavier** (vert) : raccourci/séquence (18 accords max), texte court,
+     multimédia, souris. Stocké dans le clavier, marche sur n'importe quel PC sans l'appli.
+   - **Par l'appli PC** (bleu) : texte de toute longueur, raccourci, lancer un programme,
+     ouvrir une URL. Le clavier envoie une touche F13–F24 que l'appli intercepte :
+     l'appli doit tourner (icône dans la barre des tâches).
+     Le texte est collé via le presse-papiers (son texte précédent est restauré ; un
+     contenu non textuel, comme une image, est perdu). Option « Frapper » pour les applis
+     qui refusent Ctrl+V.
+   Pour un raccourci, le bouton **⏺ Enregistrer** capture la combinaison avant Windows
+   et les autres applis (Ctrl+W de Greenshot, Ctrl+Win…) sans la déclencher, y compris
+   une combinaison de modificateurs seuls. Seul Ctrl+Alt+Suppr est impossible à capturer.
+   Pour lancer une appli, préférer le bouton **Applications…** (liste du menu Démarrer) :
+   les applis du Store (Teams…) sont alors lancées par leur identifiant stable
+   `shell:AppsFolder\…`, qui ne change pas à chaque mise à jour, contrairement à leur
+   chemin dans `WindowsApps`.
+4. **LED** (au-dessus des touches) : un réglage par couche pour tout le clavier — éteintes,
+   rétroéclairage fixe (8 couleurs), allumage de la touche pressée, effets « choc »
+   (7 couleurs). « Essayer » l'applique tout de suite ; « Inchangé » ne touche à rien.
+   Le protocole connu ne permet pas une couleur différente par touche.
+5. **Envoyer au clavier**. Les emplacements « non configurés » ne sont pas modifiés.
+
+Fermer la fenêtre la réduit dans la barre des tâches ; le menu de l'icône permet de
+désactiver les actions PC, de lancer l'appli au démarrage de Windows, ou de quitter.
+
+La configuration est dans `profil.json` à côté de l'exe. Au premier lancement,
+l'ancien `config.json` (format v1) est importé dans la couche 1.
+
+## Disposition clavier
+
+Le clavier envoie des *positions* de touches (QWERTY US). L'appli traduit les caractères
+selon la disposition Windows active au moment de l'envoi : en AZERTY, `ctrl+a` est bien
+programmé comme Ctrl+A. Si tu changes de disposition, renvoie la configuration.
+Forme brute possible : `<0x04>` = code d'usage HID.
+
+## Structure
+
+| Fichier | Rôle |
+|---|---|
+| `minikey/device.py` | Protocole HID de programmation (interface 0, report ID 3, trames 64 octets) |
+| `minikey/layout.py` | Caractère → position HID selon la disposition Windows |
+| `minikey/config.py` | Profil, import v1, attribution des déclencheurs F13–F24 |
+| `minikey/listener.py` | Hook clavier global, exécution des actions PC |
+| `minikey/app.py` | Interface PyQt6 + icône de barre des tâches |
+
+Construction de l'exe : `python -m PyInstaller --noconfirm MiniKeyMapper.spec`
+
+## Protocole (résumé)
+
+Affectation : `03 fe <id> <couche+1> <type> 00 00 00 00 00 <données…>` puis
+`03 aa aa`, `03 fd fe ff`, `03 aa aa`.
+
+- id : touches 1–12, molette 1 = 16/17/18 (gauche/appui/droite), molette 2 = 19/20/21
+- LED : `03 fe b0 <couche+1> 08 00 00 00 00 00 01 00 <(couleur<<4)|mode>` puis `03 fd fe ff` ;
+  modes 1 fixe, 2 choc, 3 choc2, 4 appui ; 0x05 et 0x00 = blanc fixe, 0x10 = éteint (vérifié) ;
+  couleurs 1 rouge…7 violet
+- type 1 clavier : `<nb accords> (<modifs> <code>)…` ; type 2 multimédia : `00 <code LE 16 bits>` ;
+  type 3 souris ; type 5 délai (`<ms LE>`)
+- Le clavier ne peut pas relire sa configuration.
+
+Configuration d'usine (couche 1) : touches = a…l, molette 1 = volume −/muet/+,
+molette 2 = 4/5/6. Bouton « Restaurer usine ».
+
+Protocole issu de [kriomant/ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool),
+vérifié sur le matériel.
