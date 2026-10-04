@@ -16,6 +16,7 @@ import os
 import sys
 
 from . import device
+from .i18n import tr
 
 NUM_SLOTS = device.NUM_BUTTONS + 3 * device.NUM_KNOBS
 NUM_LAYERS = device.NUM_LAYERS
@@ -49,14 +50,15 @@ FACTORY_LAYER = [{'mode': 'device', 'kind': 'keys', 'value': f'<0x{0x04 + i:02x}
 
 def slot_name(slot):
     if slot < device.NUM_BUTTONS:
-        return f"Touche {slot + 1}"
+        return tr("Touche {n}", n=slot + 1)
     knob, action = divmod(slot - device.NUM_BUTTONS, 3)
-    return f"Molette {knob + 1} – {('rotation gauche', 'appui', 'rotation droite')[action]}"
+    return tr("Molette {n}", n=knob + 1) + " – " + tr(('rotation gauche', 'appui', 'rotation droite')[action])
 
 
 def empty_profile():
     return {'version': 2, 'layers': [[{} for _ in range(NUM_SLOTS)] for _ in range(NUM_LAYERS)],
             'triggers': {}, 'autostart_tray': True,
+            'language': 'auto',  # 'auto' (langue de Windows), 'fr' ou 'en'
             'leds': [None] * NUM_LAYERS}  # par couche : {'mode':…, 'color':…} ou None = inchangé
 
 
@@ -115,7 +117,7 @@ def assign_triggers(prof):
     pc_slots = [(l, s) for l in range(NUM_LAYERS) for s in range(NUM_SLOTS)
                 if prof['layers'][l][s].get('mode') == 'pc']
     if len(pc_slots) > len(TRIGGER_POOL):
-        raise ValueError(f"Trop d'actions PC ({len(pc_slots)}), maximum {len(TRIGGER_POOL)}")
+        raise ValueError(tr("Trop d'actions PC ({n}), maximum {max}", n=len(pc_slots), max=len(TRIGGER_POOL)))
     return {trigger_key(l, s): TRIGGER_POOL[i] for i, (l, s) in enumerate(pc_slots)}
 
 
@@ -135,7 +137,7 @@ def validate(action):
         return
     v = action.get('value', '')
     if not str(v).strip():
-        raise ValueError("valeur vide")
+        raise ValueError(tr("valeur vide"))
     if action['mode'] == 'device':
         hw = {'kind': action['kind'], 'value': v, 'delay': action.get('delay', 0)}
         device.bind_frames(0, 0, hw)

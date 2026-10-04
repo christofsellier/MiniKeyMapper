@@ -11,6 +11,7 @@ from ctypes import wintypes
 import keyboard
 
 from . import apps
+from .i18n import tr
 
 TRIGGER_KEYS = {f'f{n}' for n in range(13, 25)}
 
@@ -78,7 +79,7 @@ def _set_clipboard_text(text):
     data = ctypes.create_unicode_buffer(text)
     size = ctypes.sizeof(data)
     if not _open_clipboard():
-        raise OSError("presse-papiers indisponible")
+        raise OSError(tr("presse-papiers indisponible"))
     try:
         _u32.EmptyClipboard()
         h = _k32.GlobalAlloc(GMEM_MOVEABLE, size)
@@ -86,7 +87,7 @@ def _set_clipboard_text(text):
         ctypes.memmove(p, data, size)
         _k32.GlobalUnlock(h)
         if not _u32.SetClipboardData(CF_UNICODETEXT, h):
-            raise OSError("écriture du presse-papiers refusée")
+            raise OSError(tr("écriture du presse-papiers refusée"))
     finally:
         _u32.CloseClipboard()
 

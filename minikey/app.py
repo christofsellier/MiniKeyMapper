@@ -1,11 +1,12 @@
 """Interface MiniKeyMapper : édition du profil, envoi au clavier, icône de barre des tâches."""
 import copy
+import json
 import os
 import sys
 import threading
 from functools import partial
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QObject, QMimeData
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QObject, QMimeData, QProcess, QTranslator, QLibraryInfo
 from PyQt6.QtGui import QIcon, QFont, QAction, QPixmap, QColor, QDrag
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import (
@@ -18,6 +19,8 @@ from PyQt6.QtWidgets import (
 from . import apps, config, device
 from .listener import TriggerListener, run_action
 from .recorder import HotkeyRecorder
+from .i18n import tr
+from . import i18n
 
 BASE_PATH = getattr(sys, '_MEIPASS', config.APP_DIR)
 ICON_PATH = os.path.join(BASE_PATH, 'mkm.ico')
@@ -28,6 +31,18 @@ SHORT_KINDS = {
     ('device', 'keys'): 'Raccourci', ('device', 'text'): 'Texte', ('device', 'media'): 'Média',
     ('device', 'mouse'): 'Souris', ('pc', 'text'): 'Texte', ('pc', 'shortcut'): 'Raccourci',
     ('pc', 'launch'): 'Lancer', ('pc', 'url'): 'URL',
+}  # traduits à l'affichage
+
+MEDIA_LABELS = {
+    'volumeup': "Volume +", 'volumedown': "Volume −", 'mute': "Muet", 'play': "Lecture / pause",
+    'next': "Piste suivante", 'previous': "Piste précédente", 'stop': "Stop",
+    'brightnessup': "Luminosité +", 'brightnessdown': "Luminosité −", 'calculator': "Calculatrice",
+    'screenlock': "Verrouiller l'écran", 'favorites': "Favoris", 'webhome': "Page d'accueil web",
+    'webback': "Page précédente (web)", 'webforward': "Page suivante (web)",
+}
+MOUSE_LABELS = {
+    'left': "Clic gauche", 'right': "Clic droit", 'middle': "Clic milieu",
+    'wheelup': "Molette vers le haut", 'wheeldown': "Molette vers le bas",
 }
 
 LED_MODE_LABELS = {
@@ -61,10 +76,10 @@ class ShortcutInput(QWidget):
         super().__init__()
         lay = QHBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0)
         self.edit = QLineEdit()
-        self.edit.setPlaceholderText("ex. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter")
-        self.button = QPushButton("⏺ Enregistrer")
-        self.button.setToolTip("Clique puis appuie sur la combinaison et relâche.\n"
-                               "Elle est capturée même si une autre appli l'utilise déjà.")
+        self.edit.setPlaceholderText(tr("ex. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter"))
+        self.button = QPushButton(tr("⏺ Enregistrer"))
+        self.button.setToolTip(tr("Clique puis appuie sur la combinaison et relâche.\n"
+                                  "Elle est capturée même si une autre appli l'utilise déjà."))
         self.button.clicked.connect(self._toggle)
         lay.addWidget(self.edit, 1); lay.addWidget(self.button)
         self.textChanged = self.edit.textChanged
@@ -83,14 +98,14 @@ class ShortcutInput(QWidget):
             return
         self._previous = self.edit.text()
         self.edit.clear()
-        self.edit.setPlaceholderText("Appuie sur la combinaison, puis relâche…")
-        self.button.setText("Annuler")
+        self.edit.setPlaceholderText(tr("Appuie sur la combinaison, puis relâche…"))
+        self.button.setText(tr("Annuler"))
         self.edit.setStyleSheet("background: #fff3cd;")
         self.recorder.start()
 
     def _recorded(self, combo):
-        self.edit.setPlaceholderText("ex. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter")
-        self.button.setText("⏺ Enregistrer")
+        self.edit.setPlaceholderText(tr("ex. ctrl+shift+s · win+r, n, o, t, e, p, a, d, enter"))
+        self.button.setText(tr("⏺ Enregistrer"))
         self.edit.setStyleSheet("")
         self.edit.setText(combo or self._previous)
 
@@ -107,9 +122,9 @@ class ActionDialog(QDialog):
         self.setMinimumWidth(460)
         action = action or {}
 
-        self.mode_device = QRadioButton("Dans le clavier (marche sans l'appli)")
-        self.mode_pc = QRadioButton("Par l'appli PC (texte, programme, URL…)")
-        self.mode_none = QRadioButton("Non configuré")
+        self.mode_device = QRadioButton(tr("Dans le clavier (marche sans l'appli)"))
+        self.mode_pc = QRadioButton(tr("Par l'appli PC (texte, programme, URL…)"))
+        self.mode_none = QRadioButton(tr("Non configuré"))
         group = QButtonGroup(self)
         for b in (self.mode_device, self.mode_pc, self.mode_none):
             group.addButton(b)
@@ -123,14 +138,17 @@ class ActionDialog(QDialog):
         self.line = QLineEdit()
         self.shortcut = ShortcutInput()
         self.media = QComboBox()
-        self.media.addItems([k for k in device.MEDIA_CODES if k != 'prev'])
+        for k in device.MEDIA_CODES:
+            if k != 'prev':
+                self.media.addItem(tr(MEDIA_LABELS.get(k, k)), k)
         self.mouse = QComboBox()
-        self.mouse.addItems(['left', 'right', 'middle', 'wheelup', 'wheeldown'])
+        for k, label in MOUSE_LABELS.items():
+            self.mouse.addItem(tr(label), k)
         launch = QWidget(); hl = QHBoxLayout(launch); hl.setContentsMargins(0, 0, 0, 0)
-        self.launch = QLineEdit(); browse = QPushButton("Parcourir…")
+        self.launch = QLineEdit(); browse = QPushButton(tr("Parcourir…"))
         browse.clicked.connect(self._browse)
-        pick = QPushButton("Applications…")
-        pick.setToolTip("Choisir dans les applis du menu Démarrer (recommandé pour les applis du Store, ex. Teams)")
+        pick = QPushButton(tr("Applications…"))
+        pick.setToolTip(tr("Choisir dans les applis du menu Démarrer (recommandé pour les applis du Store, ex. Teams)"))
         pick.clicked.connect(self._pick_app)
         hl.addWidget(self.launch); hl.addWidget(pick); hl.addWidget(browse)
         for w in (self.line, self.shortcut, self.media, self.mouse, launch):
@@ -139,11 +157,11 @@ class ActionDialog(QDialog):
             w.textChanged.connect(self._validate)
 
         self.delay = QSpinBox(); self.delay.setRange(0, 6000); self.delay.setSuffix(" ms")
-        self.delay_label = QLabel("Délai entre frappes :")
+        self.delay_label = QLabel(tr("Délai entre frappes :"))
         self.method = QComboBox()
-        self.method.addItem("Coller via le presse-papiers (fiable)", 'paste')
-        self.method.addItem("Frapper caractère par caractère", 'type')
-        self.method_label = QLabel("Méthode :")
+        self.method.addItem(tr("Coller via le presse-papiers (fiable)"), 'paste')
+        self.method.addItem(tr("Frapper caractère par caractère"), 'type')
+        self.method_label = QLabel(tr("Méthode :"))
         self.help = QLabel(); self.help.setWordWrap(True); self.help.setStyleSheet("color: #666;")
         # Hauteur réservée : un QLabel multi-ligne ne fait pas grandir la fenêtre tout seul,
         # Qt écrasait alors les champs de saisie.
@@ -151,7 +169,7 @@ class ActionDialog(QDialog):
         self.help.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.status = QLabel()
 
-        test = QPushButton("Tester l'action")
+        test = QPushButton(tr("Tester l'action"))
         test.clicked.connect(self._test)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self.accept)
@@ -163,8 +181,8 @@ class ActionDialog(QDialog):
         for b in (self.mode_device, self.mode_pc, self.mode_none):
             lay.addWidget(b)
         form = QFormLayout()
-        form.addRow("Type :", self.kind)
-        form.addRow("Valeur :", self.stack)
+        form.addRow(tr("Type :"), self.kind)
+        form.addRow(tr("Valeur :"), self.stack)
         form.addRow(self.delay_label, self.delay)
         form.addRow(self.method_label, self.method)
         lay.addLayout(form)
@@ -180,7 +198,8 @@ class ActionDialog(QDialog):
             idx = self.kind.findData(action.get('kind'))
             self.kind.setCurrentIndex(max(idx, 0))
             value = action.get('value', '')
-            if action.get('kind') == 'launch' and not value.startswith(apps.APPS_PREFIX)                     and not os.path.exists(value):
+            if (action.get('kind') == 'launch' and not value.startswith(apps.APPS_PREFIX)
+                    and not os.path.exists(value)):
                 value = apps.store_app_id(value) or value
             self._set_value(value)
             self.delay.setValue(int(action.get('delay', 0) or 0))
@@ -199,7 +218,7 @@ class ActionDialog(QDialog):
         self.kind.clear()
         kinds = config.DEVICE_KINDS if self._mode() == 'device' else config.PC_KINDS
         for k, label in kinds.items():
-            self.kind.addItem(label, k)
+            self.kind.addItem(tr(label), k)
         self.kind.setCurrentIndex(0)
         self.kind.blockSignals(False)
         self._last_mode = self._mode()
@@ -214,8 +233,8 @@ class ActionDialog(QDialog):
 
     def _value(self):
         ed = self._editor()
-        if ed is self.media: return self.media.currentText()
-        if ed is self.mouse: return self.mouse.currentText()
+        if ed is self.media: return self.media.currentData()
+        if ed is self.mouse: return self.mouse.currentData()
         if ed is self.stack.widget(4): return self.launch.text().strip()
         return ed.text() if ed is self.line else ed.text().strip()
 
@@ -223,7 +242,7 @@ class ActionDialog(QDialog):
         for w in (self.line, self.shortcut, self.launch):
             w.setText(v)
         for combo in (self.media, self.mouse):
-            i = combo.findText(v)
+            i = combo.findData(v)
             if i >= 0: combo.setCurrentIndex(i)
 
     def _refresh(self, *_):
@@ -238,7 +257,7 @@ class ActionDialog(QDialog):
         self.delay.setVisible(seq); self.delay_label.setVisible(seq)
         pc_text = mode == 'pc' and kind == 'text'
         self.method.setVisible(pc_text); self.method_label.setVisible(pc_text)
-        self.help.setText({
+        self.help.setText(tr({
             ('device', 'keys'): "Combinaison ou séquence séparée par des virgules, jusqu'à 18 : "
                                 "ctrl+c · win+r, n, o, t, e, p, a, d, enter. Noms : enter, esc, tab, space, "
                                 "f1–f24, up, down, left, right, home, end, delete, plus, comma.",
@@ -252,12 +271,12 @@ class ActionDialog(QDialog):
             ('pc', 'shortcut'): "Raccourci exécuté par le PC (syntaxe keyboard : ctrl+alt+t, win+h…).",
             ('pc', 'launch'): "Programme, fichier ou commande à lancer.",
             ('pc', 'url'): "Adresse web (http:// ajouté si absent).",
-        }.get((mode, kind), ""))
+        }.get((mode, kind), "")) if mode else "")
         self._validate()
         QTimer.singleShot(0, self.adjustSize)
 
     def _browse(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Choisir un programme ou un fichier")
+        f, _ = QFileDialog.getOpenFileName(self, tr("Choisir un programme ou un fichier"))
         if f:
             f = os.path.normpath(f)
             # Un exe du Store change de chemin à chaque mise à jour : on prend son identifiant stable
@@ -284,7 +303,7 @@ class ActionDialog(QDialog):
     def _validate(self, *_):
         try:
             config.validate(self.get_action())
-            self.status.setText("✅ Valide"); self.status.setStyleSheet("color: #2e7d32; font-weight: bold;")
+            self.status.setText(tr("✅ Valide")); self.status.setStyleSheet("color: #2e7d32; font-weight: bold;")
             ok = True
         except Exception as e:
             self.status.setText(f"❌ {e}"); self.status.setStyleSheet("color: #c62828; font-weight: bold;")
@@ -298,10 +317,10 @@ class ActionDialog(QDialog):
             return
         if a['mode'] == 'pc':
             QTimer.singleShot(1500, lambda: run_action(a))
-            self.status.setText("⏳ Exécution dans 1,5 s : place le curseur où tu veux…")
+            self.status.setText(tr("⏳ Exécution dans 1,5 s : place le curseur où tu veux…"))
         else:
-            QMessageBox.information(self, "Test", "Les actions « clavier » se testent après "
-                                    "« Envoyer au clavier », en appuyant sur la touche.")
+            QMessageBox.information(self, tr("Test"), tr("Les actions « clavier » se testent après "
+                                    "« Envoyer au clavier », en appuyant sur la touche."))
 
     def accept(self):
         if self._validate():
@@ -313,10 +332,10 @@ class AppPicker(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Choisir une application")
+        self.setWindowTitle(tr("Choisir une application"))
         self.resize(420, 480)
         self.selected = None
-        self.search = QLineEdit(); self.search.setPlaceholderText("Rechercher…")
+        self.search = QLineEdit(); self.search.setPlaceholderText(tr("Rechercher…"))
         self.list = QListWidget()
         lay = QVBoxLayout(self); lay.addWidget(self.search); lay.addWidget(self.list)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -328,7 +347,7 @@ class AppPicker(QDialog):
             entries = apps.list_start_apps()
         except Exception as e:
             entries = []
-            QMessageBox.warning(self, "Applications", f"Liste des applications indisponible : {e}")
+            QMessageBox.warning(self, tr("Applications"), tr("Liste des applications indisponible : {e}", e=e))
         finally:
             QApplication.restoreOverrideCursor()
         for name, app_id in entries:
@@ -450,19 +469,19 @@ class MainWindow(QWidget):
         root = QVBoxLayout(self)
         self.tabs = LayerTabs()
         for i in range(config.NUM_LAYERS):
-            self.tabs.addTab(f"Couche {i + 1}")
+            self.tabs.addTab(tr("Couche {n}", n=i + 1))
         self.tabs.currentChanged.connect(self._set_layer)
         root.addWidget(self.tabs)
 
         # LED de la couche (réglage global : le clavier ne gère pas de couleur par touche)
         led_row = QHBoxLayout(); root.addLayout(led_row)
-        led_row.addWidget(QLabel("💡 LED de cette couche :"))
+        led_row.addWidget(QLabel(tr("💡 LED de cette couche :")))
         self.led_mode = QComboBox()
         for key, label in LED_MODE_LABELS.items():
-            self.led_mode.addItem(label, key)
+            self.led_mode.addItem(tr(label), key)
         self.led_color = QComboBox()
-        self.led_test = QPushButton("Essayer")
-        self.led_test.setToolTip("Applique tout de suite ce réglage LED au clavier, pour voir le rendu")
+        self.led_test = QPushButton(tr("Essayer"))
+        self.led_test.setToolTip(tr("Applique tout de suite ce réglage LED au clavier, pour voir le rendu"))
         self.led_test.clicked.connect(self._try_led)
         led_row.addWidget(self.led_mode); led_row.addWidget(self.led_color); led_row.addWidget(self.led_test)
         led_row.addStretch()
@@ -482,7 +501,7 @@ class MainWindow(QWidget):
         knobs = QVBoxLayout(); knobs.setSpacing(18); pl.addLayout(knobs)
         for k in range(device.NUM_KNOBS):
             box = QVBoxLayout(); box.setSpacing(4)
-            title = QLabel(f"Molette {k + 1}"); title.setStyleSheet("color:#bbb;")
+            title = QLabel(tr("Molette {n}", n=k + 1)); title.setStyleSheet("color:#bbb;")
             title.setAlignment(Qt.AlignmentFlag.AlignCenter); box.addWidget(title)
             row = QHBoxLayout(); row.setSpacing(6)
             for a in range(3):
@@ -495,15 +514,25 @@ class MainWindow(QWidget):
         for label, fn in [("⬇ Envoyer au clavier", self._flash), ("💾 Enregistrer", self._save),
                           ("Copier la couche…", self._copy_layer), ("Vider la couche", self._clear_layer),
                           ("Restaurer usine (couche 1)", self._factory)]:
-            b = QPushButton(label); b.setProperty('class', 'side'); b.clicked.connect(fn)
+            b = QPushButton(tr(label)); b.setProperty('class', 'side'); b.clicked.connect(fn)
             side.addWidget(b)
         side.addStretch()
+        lang_row = QHBoxLayout()
+        lang_row.addWidget(QLabel("🌐"))
+        self.lang_combo = QComboBox()
+        self.lang_combo.addItem(tr("Auto (langue de Windows)"), 'auto')
+        for code, name in i18n.LANGUAGES.items():
+            self.lang_combo.addItem(name, code)
+        self.lang_combo.setCurrentIndex(max(self.lang_combo.findData(self.profile.get('language', 'auto')), 0))
+        self.lang_combo.currentIndexChanged.connect(self._language_changed)
+        lang_row.addWidget(self.lang_combo, 1)
+        side.addLayout(lang_row)
         self.device_label = QLabel(); self.device_label.setWordWrap(True)
         side.addWidget(self.device_label)
 
-        legend = QLabel("<span style='color:#2e5d3a'>■</span> dans le clavier &nbsp; "
-                        "<span style='color:#1f4f80'>■</span> par l'appli PC &nbsp; "
-                        "<span style='color:#444'>■</span> non configuré (inchangé à l'envoi)")
+        legend = QLabel("<span style='color:#2e5d3a'>■</span> " + tr("dans le clavier") + " &nbsp; "
+                        "<span style='color:#1f4f80'>■</span> " + tr("par l'appli PC") + " &nbsp; "
+                        "<span style='color:#444'>■</span> " + tr("non configuré (inchangé à l'envoi)"))
         root.addWidget(legend)
         self.state_label = QLabel(); root.addWidget(self.state_label)
 
@@ -535,25 +564,25 @@ class MainWindow(QWidget):
         if a['kind'] == 'launch':
             v = apps.display_name(v)
         v = v if len(v) <= 16 else v[:15] + '…'
-        return f"{head}\n{SHORT_KINDS[a['mode'], a['kind']]}\n{v}"
+        return f"{head}\n{tr(SHORT_KINDS[a['mode'], a['kind']])}\n{v}"
 
     def _refresh_all(self):
         for slot, b in enumerate(self.slot_buttons):
             a = self.profile['layers'][self.layer][slot]
             b.setText(self._label(slot))
-            b.setToolTip(f"{config.slot_name(slot)}\n{a.get('value', '') if a else 'non configuré'}")
+            b.setToolTip(f"{config.slot_name(slot)}\n{a.get('value', '') if a else tr('non configuré')}")
             b.setProperty('mode', a.get('mode', '') if a else '')
             b.style().unpolish(b); b.style().polish(b)
         dirty = []
-        if self.profile != self.saved: dirty.append("modifications non enregistrées")
+        if self.profile != self.saved: dirty.append(tr("modifications non enregistrées"))
         if self.profile['layers'] != self.flashed or self.profile['leds'] != self.flashed_leds:
-            dirty.append("pas encore envoyé au clavier")
-        self.state_label.setText("⚠ " + ", ".join(dirty) if dirty else "✔ À jour")
+            dirty.append(tr("pas encore envoyé au clavier"))
+        self.state_label.setText("⚠ " + ", ".join(dirty) if dirty else tr("✔ À jour"))
         self.state_label.setStyleSheet("color:#e65100;" if dirty else "color:#2e7d32;")
 
     def _poll_device(self):
         found = bool(device.find_devices())
-        self.device_label.setText("🟢 Clavier connecté" if found else "🔴 Clavier non détecté")
+        self.device_label.setText(tr("🟢 Clavier connecté") if found else tr("🔴 Clavier non détecté"))
 
     # --- actions -----------------------------------------------------------
     def _set_layer(self, i):
@@ -578,7 +607,7 @@ class MainWindow(QWidget):
             if key == 'white' and mode != 'backlight':
                 continue
             pix = QPixmap(14, 14); pix.fill(QColor(rgb))
-            self.led_color.addItem(QIcon(pix), label, key)
+            self.led_color.addItem(QIcon(pix), tr(label), key)
         self.led_color.setCurrentIndex(max(self.led_color.findData(current), 0))
         self.led_color.setEnabled(mode not in (None, 'off'))
         self.led_color.blockSignals(False)
@@ -609,7 +638,7 @@ class MainWindow(QWidget):
             QMessageBox.critical(self, "LED", str(e))
             return
         if self.layer:
-            self.device_label.setText(f"💡 Envoyé. Passe le clavier sur la couche {self.layer + 1} pour le voir.")
+            self.device_label.setText(tr("💡 Envoyé. Passe le clavier sur la couche {n} pour le voir.", n=self.layer + 1))
 
     def _drop(self, src_layer, src_slot, dst_slot, copy_):
         """Glisser-déposer : échange (ou copie avec Ctrl) vers la couche affichée."""
@@ -625,7 +654,7 @@ class MainWindow(QWidget):
         self._refresh_all()
 
     def _edit(self, slot):
-        title = f"Couche {self.layer + 1} – {config.slot_name(slot)}"
+        title = tr("Couche {n}", n=self.layer + 1) + f" – {config.slot_name(slot)}"
         dlg = ActionDialog(title, self.profile['layers'][self.layer][slot], self)
         if dlg.exec():
             self.profile['layers'][self.layer][slot] = dlg.get_action()
@@ -635,7 +664,7 @@ class MainWindow(QWidget):
         try:
             config.save(self.profile)
         except OSError as e:
-            QMessageBox.critical(self, "Erreur", f"Enregistrement impossible : {e}")
+            QMessageBox.critical(self, tr("Erreur"), tr("Enregistrement impossible : {e}", e=e))
             return False
         self.saved = copy.deepcopy(self.profile)
         self._refresh_all()
@@ -654,7 +683,7 @@ class MainWindow(QWidget):
             leds = [(l, device.led_code(led['mode'], led.get('color')))
                     for l, led in enumerate(self.profile['leds']) if led]
             if not jobs and not leds:
-                QMessageBox.information(self, "Envoi", "Rien à envoyer : aucune touche ni LED configurée.")
+                QMessageBox.information(self, tr("Envoi"), tr("Rien à envoyer : aucune touche ni LED configurée."))
                 return
             with device.MiniKeyboard() as kb:
                 for s, l, hw in jobs:
@@ -662,7 +691,7 @@ class MainWindow(QWidget):
                 for l, code in leds:
                     kb.set_led(l, code)
         except Exception as e:
-            QMessageBox.critical(self, "Envoi impossible", str(e))
+            QMessageBox.critical(self, tr("Envoi impossible"), str(e))
             return
         self.profile['triggers'] = triggers
         self.profile['flashed'] = copy.deepcopy(self.profile['layers'])
@@ -671,10 +700,10 @@ class MainWindow(QWidget):
         self.flashed_leds = self.profile['flashed_leds']
         self._save()
         self._apply_listener(self.profile)
-        msg = f"{len(jobs)} affectation(s) écrite(s) dans le clavier."
+        msg = tr("{n} affectation(s) écrite(s) dans le clavier.", n=len(jobs))
         if leds:
-            msg += f"\nLED réglées pour {len(leds)} couche(s)."
-        QMessageBox.information(self, "Envoi", msg)
+            msg += "\n" + tr("LED réglées pour {n} couche(s).", n=len(leds))
+        QMessageBox.information(self, tr("Envoi"), msg)
 
     def _apply_listener(self, prof):
         # On se base sur ce qui a réellement été écrit dans le clavier.
@@ -690,9 +719,9 @@ class MainWindow(QWidget):
 
     def _copy_layer(self):
         from PyQt6.QtWidgets import QInputDialog
-        others = [f"Couche {i + 1}" for i in range(config.NUM_LAYERS) if i != self.layer]
-        choice, ok = QInputDialog.getItem(self, "Copier la couche",
-                                          f"Copier la couche {self.layer + 1} vers :", others, 0, False)
+        others = [tr("Couche {n}", n=i + 1) for i in range(config.NUM_LAYERS) if i != self.layer]
+        choice, ok = QInputDialog.getItem(self, tr("Copier la couche"),
+                                          tr("Copier la couche {n} vers :", n=self.layer + 1), others, 0, False)
         if ok:
             dst = int(choice.split()[-1]) - 1
             self.profile['layers'][dst] = copy.deepcopy(self.profile['layers'][self.layer])
@@ -706,18 +735,46 @@ class MainWindow(QWidget):
         self._refresh_all()
 
     def _factory(self):
-        if QMessageBox.question(self, "Restaurer", "Remettre la couche 1 dans la configuration "
+        if QMessageBox.question(self, tr("Restaurer"), tr("Remettre la couche 1 dans la configuration "
                                 "d'usine (touches a→l, molette 1 = volume, molette 2 = 4/5/6) ?\n"
-                                "Clique ensuite sur « Envoyer au clavier ».") == QMessageBox.StandardButton.Yes:
+                                "Clique ensuite sur « Envoyer au clavier ».")) == QMessageBox.StandardButton.Yes:
             self.profile['layers'][0] = copy.deepcopy(config.FACTORY_LAYER)
             self.tabs.setCurrentIndex(0)
             self._refresh_all()
+
+    # --- langue --------------------------------------------------------------
+    def _language_changed(self, *_):
+        setting = self.lang_combo.currentData()
+        previous = self.profile.get('language', 'auto')
+        if setting == previous:
+            return
+        if self.profile != self.saved:
+            answer = QMessageBox.question(
+                self, APP_NAME, tr("L'appli va redémarrer pour changer de langue.\n"
+                                   "Enregistrer d'abord les modifications en cours ?"),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+                | QMessageBox.StandardButton.Cancel)
+            if answer == QMessageBox.StandardButton.Cancel:
+                self.lang_combo.blockSignals(True)
+                self.lang_combo.setCurrentIndex(self.lang_combo.findData(previous))
+                self.lang_combo.blockSignals(False)
+                return
+            if answer == QMessageBox.StandardButton.Yes:
+                self.profile['language'] = setting
+                if not self._save():
+                    return
+        if self.profile == self.saved or self.profile.get('language') != setting:
+            # On n'écrit que la langue, sans enregistrer les autres modifications
+            if not save_language(setting):
+                QMessageBox.critical(self, tr("Erreur"), tr("Impossible d'enregistrer la langue."))
+                return
+        restart_app(self)
 
     # --- fenêtre / barre des tâches ------------------------------------------
     def closeEvent(self, event):
         if self.really_quit or not QSystemTrayIcon.isSystemTrayAvailable():
             if self.profile != self.saved and QMessageBox.question(
-                    self, APP_NAME, "Enregistrer les modifications ?") == QMessageBox.StandardButton.Yes:
+                    self, APP_NAME, tr("Enregistrer les modifications ?")) == QMessageBox.StandardButton.Yes:
                 self._save()
             event.accept()
             QApplication.quit()
@@ -726,8 +783,44 @@ class MainWindow(QWidget):
         self.hide()
         if self.tray and not self._hinted:
             self._hinted = True
-            self.tray.showMessage(APP_NAME, "MiniKeyMapper reste actif dans la barre des tâches. "
-                                  "Clic droit sur l'icône → Quitter pour le fermer.")
+            self.tray.showMessage(APP_NAME, tr("MiniKeyMapper reste actif dans la barre des tâches. "
+                                  "Clic droit sur l'icône → Quitter pour le fermer."))
+
+
+def save_language(setting):
+    """Écrit uniquement le réglage de langue dans le profil sur disque."""
+    try:
+        prof = config.load()
+        prof['language'] = setting
+        config.save(prof)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def restart_app(win):
+    """Relance l'appli (après un changement de langue) puis quitte celle-ci."""
+    if getattr(sys, 'frozen', False):
+        program, args = sys.executable, []
+    else:
+        program, args = sys.executable, [os.path.join(config.APP_DIR, 'MiniKeyMapper.pyw')]
+    QProcess.startDetached(program, args + ['--restart'])
+    win.really_quit = True
+    win.saved = win.profile  # rien à demander à la fermeture : déjà traité
+    win.close()
+    QApplication.quit()
+
+
+def install_qt_translations(app, lang):
+    """Traduit les boutons standard de Qt (OK, Annuler, Oui, Non…)."""
+    if lang != 'fr':
+        return
+    tr_ = QTranslator(app)
+    for path in (QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath),
+                 os.path.join(BASE_PATH, 'PyQt6', 'Qt6', 'translations')):
+        if tr_.load('qtbase_fr', path):
+            app.installTranslator(tr_)
+            return
 
 
 def autostart_command():
@@ -760,6 +853,11 @@ def set_autostart(enabled):
                 pass
 
 
+def _sleep_ms(ms):
+    import time
+    time.sleep(ms / 1000)
+
+
 def _quiet(fn):
     try:
         fn()
@@ -767,13 +865,14 @@ def _quiet(fn):
         pass
 
 
-def already_running():
+def already_running(notify=True):
     """Si une instance tourne déjà, lui demande d'afficher sa fenêtre et renvoie True."""
     sock = QLocalSocket()
     sock.connectToServer(APP_NAME)
     if sock.waitForConnected(300):
-        sock.write(b'show')
-        sock.waitForBytesWritten(300)
+        if notify:
+            sock.write(b'show')
+            sock.waitForBytesWritten(300)
         sock.disconnectFromServer()
         return True
     return False
@@ -782,9 +881,21 @@ def already_running():
 def main():
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
+    if '--restart' in sys.argv:
+        # Redémarrage (changement de langue) : attendre que l'ancienne instance soit fermée
+        for _ in range(50):
+            if not already_running(notify=False):
+                break
+            _sleep_ms(100)
     # Une seule instance : deux hooks exécuteraient chaque action deux fois.
     if already_running():
         sys.exit(0)
+    try:
+        lang_setting = config.load().get('language', 'auto')
+    except (OSError, ValueError):
+        lang_setting = 'auto'
+    i18n.set_language(i18n.resolve(lang_setting))
+    install_qt_translations(app, i18n.language())
     QLocalServer.removeServer(APP_NAME)  # serveur orphelin après un plantage
     server = QLocalServer(app)
     server.listen(APP_NAME)
@@ -797,13 +908,13 @@ def main():
     tray = QSystemTrayIcon(QIcon(ICON_PATH) if os.path.exists(ICON_PATH) else app.windowIcon(), app)
     tray.setToolTip(APP_NAME)
     menu = QMenu()
-    show = QAction("Ouvrir la configuration", menu); show.triggered.connect(lambda: (win.show(), win.raise_(), win.activateWindow()))
-    active = QAction("Actions PC actives", menu, checkable=True); active.setChecked(True)
+    show = QAction(tr("Ouvrir la configuration"), menu); show.triggered.connect(lambda: (win.show(), win.raise_(), win.activateWindow()))
+    active = QAction(tr("Actions PC actives"), menu, checkable=True); active.setChecked(True)
     active.toggled.connect(lambda on: setattr(listener, 'enabled', on))
-    auto = QAction("Lancer au démarrage de Windows", menu, checkable=True)
+    auto = QAction(tr("Lancer au démarrage de Windows"), menu, checkable=True)
     auto.setChecked(autostart_enabled())
     auto.toggled.connect(set_autostart)
-    quit_ = QAction("Quitter", menu)
+    quit_ = QAction(tr("Quitter"), menu)
 
     def do_quit():
         win.really_quit = True
@@ -817,7 +928,7 @@ def main():
     tray.activated.connect(lambda r: show.trigger() if r == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray.show()
     win.tray = tray
-    signals.error.connect(lambda msg: tray.showMessage(APP_NAME, f"Action échouée : {msg}",
+    signals.error.connect(lambda msg: tray.showMessage(APP_NAME, tr("Action échouée : {msg}", msg=msg),
                                                        QSystemTrayIcon.MessageIcon.Warning))
 
     server.newConnection.connect(lambda: (server.nextPendingConnection(), show.trigger()))

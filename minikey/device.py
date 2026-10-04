@@ -12,6 +12,7 @@ kriomant/ch57x-keyboard-tool (modèle "k884x"), vérifié sur le matériel :
 import hid
 
 from .layout import char_to_hid
+from .i18n import tr
 
 VENDOR_ID = 0x1189
 PRODUCT_IDS = (0x8840, 0x8842)
@@ -69,7 +70,7 @@ def led_code(mode, color=None):
     c = LED_COLORS[color]
     if c == 0:
         if mode != 'backlight':
-            raise ValueError("le blanc n'est disponible qu'en rétroéclairage fixe")
+            raise ValueError(tr("le blanc n'est disponible qu'en rétroéclairage fixe"))
         return 5
     return (c << 4) | LED_MODES[mode]
 KNOB_ACTIONS = ('ccw', 'press', 'cw')
@@ -92,7 +93,7 @@ def parse_accord(text):
     """
     mods, code = 0, 0
     if text.strip().endswith('+') or '++' in text.replace(' ', ''):
-        raise ValueError(f"accord incomplet : {text.strip()!r} (pour la touche +, écrire « plus »)")
+        raise ValueError(tr("accord incomplet : {t} (pour la touche +, écrire « plus »)", t=repr(text.strip())))
     for raw in text.split('+'):
         part = raw.strip()
         low = MODIFIER_ALIASES.get(part.lower(), part.lower())
@@ -102,7 +103,7 @@ def parse_accord(text):
             mods |= MODIFIERS[low]
             continue
         if code:
-            raise ValueError(f"une seule touche non-modificatrice par accord : {text!r}")
+            raise ValueError(tr("une seule touche non-modificatrice par accord : {t}", t=repr(text)))
         if len(part) > 1 and low in KEY_CODES:
             code = KEY_CODES[low]
         elif low.startswith('<') and low.endswith('>'):
@@ -110,14 +111,14 @@ def parse_accord(text):
         else:
             ch = CHAR_ALIASES.get(low, part)
             if len(ch) != 1:
-                raise ValueError(f"touche inconnue : {part!r}")
+                raise ValueError(tr("touche inconnue : {t}", t=repr(part)))
             found = char_to_hid(ch if mods & MODIFIERS['shift'] == 0 else ch.lower())
             if not found:
-                raise ValueError(f"caractère impossible à taper sur cette disposition : {ch!r}")
+                raise ValueError(tr("caractère impossible à taper sur cette disposition : {t}", t=repr(ch)))
             extra, code = found
             mods |= extra
     if not mods and not code:
-        raise ValueError(f"accord vide : {text!r}")
+        raise ValueError(tr("accord vide : {t}", t=repr(text)))
     return mods, code
 
 
@@ -125,24 +126,24 @@ def parse_sequence(text):
     """'ctrl+a, ctrl+c' -> liste d'accords (max 18)."""
     accords = [parse_accord(a) for a in text.split(',') if a.strip()]
     if not accords:
-        raise ValueError("séquence vide")
+        raise ValueError(tr("séquence vide"))
     if len(accords) > 18:
-        raise ValueError("18 accords maximum")
+        raise ValueError(tr("18 accords maximum"))
     return accords
 
 
 def text_to_sequence(text):
     """Texte court -> accords, un par caractère (max 18). Pas de touches mortes (ê, ë...)."""
     if len(text) > 18:
-        raise ValueError("18 caractères maximum en mode clavier (utiliser le mode PC)")
+        raise ValueError(tr("18 caractères maximum en mode clavier (utiliser le mode PC)"))
     accords = []
     for ch in text:
         found = char_to_hid(ch)
         if not found:
-            raise ValueError(f"caractère impossible à taper directement : {ch!r} (utiliser le mode PC)")
+            raise ValueError(tr("caractère impossible à taper directement : {t} (utiliser le mode PC)", t=repr(ch)))
         accords.append(found)
     if not accords:
-        raise ValueError("texte vide")
+        raise ValueError(tr("texte vide"))
     return accords
 
 
@@ -183,7 +184,7 @@ def bind_frames(slot, layer, hw):
         delay = int(hw.get('delay') or 0)
         if delay:
             if delay > 6000:
-                raise ValueError("délai max 6000 ms")
+                raise ValueError(tr("délai max 6000 ms"))
             frames.append(head + [5, delay & 0xff, delay >> 8])
     elif kind == 'media':
         code = MEDIA_CODES[hw['value'].lower()]
@@ -211,13 +212,13 @@ class MiniKeyboard:
     def __init__(self):
         devs = find_devices()
         if not devs:
-            raise DeviceError("Mini-clavier CH57x introuvable (VID 1189). Est-il branché ?")
+            raise DeviceError(tr("Mini-clavier CH57x introuvable (VID 1189). Est-il branché ?"))
         self.info = devs[0]
         self.dev = hid.device()
         try:
             self.dev.open_path(self.info['path'])
         except OSError as e:
-            raise DeviceError(f"Impossible d'ouvrir le clavier : {e}") from e
+            raise DeviceError(tr("Impossible d'ouvrir le clavier : {e}", e=e)) from e
 
     def close(self):
         self.dev.close()
@@ -231,7 +232,7 @@ class MiniKeyboard:
     def _send(self, frame):
         buf = bytes(frame) + bytes(65 - len(frame))  # report ID + 64 octets
         if self.dev.write(buf) < 0:
-            raise DeviceError(f"écriture refusée : {self.dev.error()}")
+            raise DeviceError(tr("écriture refusée : {e}", e=self.dev.error()))
 
     def bind(self, slot, layer, hw):
         for frame in bind_frames(slot, layer, hw):

@@ -11,6 +11,8 @@ from ctypes import wintypes
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
+from .i18n import tr
+
 _u32 = ctypes.WinDLL('user32', use_last_error=True)
 _k32 = ctypes.WinDLL('kernel32', use_last_error=True)
 
@@ -84,7 +86,7 @@ class HotkeyRecorder(QObject):
         self._down, self._mods, self._key = set(), set(), None
         self._hook = _u32.SetWindowsHookExW(WH_KEYBOARD_LL, self._proc, _k32.GetModuleHandleW(None), 0)
         if not self._hook:
-            raise OSError(f"impossible d'installer le hook clavier ({ctypes.get_last_error()})")
+            raise OSError(tr("impossible d'installer le hook clavier ({e})", e=ctypes.get_last_error()))
         self._timer.start()
 
     def cancel(self):
