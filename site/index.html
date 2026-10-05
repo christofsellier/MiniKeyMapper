@@ -1,0 +1,559 @@
+<title>MiniKeyMapper</title>
+<meta name="description" content="Le mini-clavier de raccourcis 12 touches + 2 molettes et son logiciel MiniKeyMapper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800;100,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout : bureau éclairé — un « plateau » de clavier en héros, puis des bandes de contenu
+   sur une grille 12 colonnes ; vert = stocké dans le clavier, bleu = exécuté par le PC. */
+:root {
+  --bg: #eef1f4;          /* gris bleuté du bureau */
+  --surface: #ffffff;
+  --ink: #17202b;
+  --muted: #566273;
+  --line: #d6dce4;
+  --pad: #1d2229;         /* boîtier du clavier */
+  --cap: #3a414b;         /* touche non configurée */
+  --cap-ink: #f2f5f8;
+  --device: #2e6b45;      /* mode « dans le clavier » */
+  --device-soft: #e2f0e7;
+  --pc: #1f5a92;          /* mode « par l'application PC » */
+  --pc-soft: #e1ecf7;
+  --accent: #d9a21b;      /* contour de dépôt, comme dans l'appli */
+  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161b; --surface: #1a2027; --ink: #e8edf2; --muted: #9aa6b4; --line: #2b333d;
+    --pad: #0b0e12; --cap: #343b45; --cap-ink: #eef2f6;
+    --device: #3f9562; --device-soft: #18291f; --pc: #4a8fd1; --pc-soft: #172433; --accent: #e8b53a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161b; --surface: #1a2027; --ink: #e8edf2; --muted: #9aa6b4; --line: #2b333d;
+  --pad: #0b0e12; --cap: #343b45; --cap-ink: #eef2f6;
+  --device: #3f9562; --device-soft: #18291f; --pc: #4a8fd1; --pc-soft: #172433; --accent: #e8b53a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+  padding-inline: 20px;
+}
+.wrap { max-width: 1120px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.1; margin: 0; }
+h1 { font-weight: 800; font-stretch: 112%; font-size: clamp(2.2rem, 5.2vw, 3.9rem); letter-spacing: -0.01em; }
+h2 { font-weight: 800; font-stretch: 112%; font-size: clamp(1.6rem, 3.2vw, 2.4rem); }
+h3 { font-weight: 600; font-stretch: 112%; font-size: 1.15rem; }
+p { margin: 0; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 58ch; }
+.eyebrow { font: 500 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+kbd, code {
+  font-family: var(--font-mono); font-size: 0.86em;
+  background: var(--surface); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 5px; padding: 0.05em 0.4em; white-space: nowrap;
+}
+a { color: var(--pc); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* --- en-tête --- */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-block: 18px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font: 800 1.15rem var(--font-display); font-stretch: 112%; text-decoration: none; color: var(--ink); }
+.brand-mark { width: 30px; height: 30px; border-radius: 7px; background: var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 5px; }
+.brand-mark i { background: var(--cap-ink); border-radius: 1px; opacity: .85; }
+.brand-mark i:nth-child(2) { background: var(--device); opacity: 1; }
+.brand-mark i:nth-child(4) { background: var(--pc); opacity: 1; }
+.nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+.nav a:hover { color: var(--ink); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px;
+  font: 600 1rem var(--font-body); text-decoration: none; border: 2px solid transparent; cursor: pointer;
+}
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { opacity: .9; }
+.btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
+.btn-ghost:hover { border-color: var(--muted); }
+
+/* --- héros --- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding-block: 36px 64px; }
+.hero-text { display: grid; gap: 22px; min-width: 0; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-note { font-size: .9rem; color: var(--muted); }
+
+/* le clavier interactif */
+.device {
+  background: var(--pad); border-radius: 22px; padding: 22px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 48px -24px rgba(10, 20, 35, .55);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; max-width: 100%;
+}
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cap {
+  aspect-ratio: 1.15; min-width: 0; border-radius: 9px; background: var(--cap); color: var(--cap-ink);
+  display: grid; place-content: center; text-align: center; gap: 2px; padding: 4px;
+  font-size: .72rem; line-height: 1.2; cursor: grab; user-select: none;
+  box-shadow: 0 -3px 0 rgba(0,0,0,.35) inset;
+  transition: transform .12s ease, outline-color .12s;
+  outline: 2px dashed transparent; outline-offset: 2px;
+}
+.cap b { font: 600 .66rem var(--font-mono); opacity: .7; }
+.cap span { overflow-wrap: anywhere; }
+.cap.device-mode { background: var(--device); }
+.cap.pc-mode { background: var(--pc); }
+.cap.dragging { opacity: .45; cursor: grabbing; }
+.cap.over { outline-color: var(--accent); transform: translateY(-2px); }
+.cap.swapped { animation: pop .35s ease; }
+@keyframes pop { 50% { transform: scale(1.06); } }
+.knobs { display: grid; gap: 18px; align-content: center; }
+.knob {
+  width: 78px; height: 78px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #59616c, #23282f 70%);
+  box-shadow: 0 6px 10px rgba(0,0,0,.45), 0 0 0 4px #15191e;
+  position: relative;
+}
+.knob::after { content: ""; position: absolute; top: 9px; left: 50%; width: 3px; height: 14px; margin-left: -1.5px; border-radius: 2px; background: #c9d1da; }
+.knob-label { font: 500 .66rem var(--font-mono); color: #aab4c0; text-align: center; margin-top: 6px; }
+.device-caption { display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; margin-top: 14px; font-size: .88rem; color: var(--muted); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* --- sections --- */
+section { padding-block: 64px; border-top: 1px solid var(--line); }
+.section-head { display: grid; gap: 12px; margin-bottom: 36px; max-width: 70ch; }
+
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.mode { border-radius: var(--radius); padding: 26px; display: grid; gap: 14px; align-content: start; }
+.mode.device-card { background: var(--device-soft); }
+.mode.pc-card { background: var(--pc-soft); }
+.mode h3 { display: flex; align-items: center; gap: 10px; }
+.mode ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.tag { font: 500 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: 3px 8px; border-radius: 4px; color: #fff; }
+.tag.device-tag { background: var(--device); }
+.tag.pc-tag { background: var(--pc); }
+
+/* fonctions phares : alternance texte / démonstration */
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-block: 28px; }
+.feature + .feature { border-top: 1px dashed var(--line); }
+.feature-text { display: grid; gap: 12px; min-width: 0; }
+.feature-text p { color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.panel-title { font: 600 .82rem var(--font-body); color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; }
+
+.picker input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px;
+  font: 1rem var(--font-body); background: var(--bg); color: var(--ink);
+}
+.picker ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; max-height: 214px; overflow: auto; }
+.picker li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: .95rem; }
+.picker li:first-child { background: var(--pc-soft); }
+.picker li small { color: var(--muted); font-family: var(--font-mono); font-size: .72rem; align-self: center; }
+.picker .empty { color: var(--muted); padding: 8px 10px; }
+
+.recorder { display: grid; gap: 12px; }
+.rec-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.rec-field { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border-radius: 7px; border: 1px solid var(--line); background: #fff7dc; color: #3b2f05; font-family: var(--font-mono); }
+:root[data-theme="dark"] .rec-field { background: #2d2610; color: #f3e3b0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rec-field { background: #2d2610; color: #f3e3b0; } }
+.rec-note { font-size: .88rem; color: var(--muted); }
+
+.url-demo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.url-demo .cap { width: 96px; cursor: default; }
+.url-demo dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: .92rem; }
+.url-demo dt { color: var(--muted); }
+.url-demo dd { margin: 0; overflow-wrap: anywhere; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; }
+.mini { display: grid; gap: 8px; align-content: start; }
+.mini p { color: var(--muted); font-size: .96rem; }
+
+/* offre */
+.offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.offer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: grid; gap: 16px; align-content: start; }
+.offer.featured { border: 2px solid var(--ink); }
+.price { font: 800 2.2rem var(--font-display); font-stretch: 112%; }
+.price small { font: 500 .9rem var(--font-body); color: var(--muted); }
+.todo { font: 500 .72rem var(--font-mono); background: var(--accent); color: #1c1503; padding: 2px 6px; border-radius: 4px; vertical-align: middle; }
+.offer ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+
+/* caractéristiques */
+.specs-wrap { overflow-x: auto; }
+.specs { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.specs th, .specs td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.specs th { width: 34%; color: var(--muted); font-weight: 500; }
+
+/* FAQ */
+.faq { display: grid; gap: 10px; max-width: 80ch; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 10px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: .88rem; display: grid; gap: 10px; }
+
+@media (max-width: 860px) {
+  .hero, .feature, .modes, .offers { grid-template-columns: minmax(0, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { padding-block: 16px 48px; }
+}
+@media (max-width: 560px) {
+  .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .device { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .knobs { grid-template-columns: repeat(2, auto); justify-content: center; gap: 28px; }
+  .knob { width: 62px; height: 62px; }
+  .cap { font-size: .62rem; }
+  .nav { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>MiniKeyMapper</a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#offre">Offre</a>
+      <a href="#caracteristiques">Caractéristiques</a>
+      <a href="#faq">Questions</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Mini-clavier 12 touches · 2 molettes · USB</p>
+        <h1>Vos raccourcis, vos applications, vos textes. Une touche.</h1>
+        <p class="lead">Un petit clavier posé à côté du vôtre, et un logiciel qui le rend vraiment utile :
+          lancez Teams, ouvrez une page web, tapez une formule de politesse complète ou réglez le volume,
+          d'un seul geste.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#offre">Commander le clavier</a>
+          <a class="btn btn-ghost" href="#offre">Télécharger le logiciel</a>
+        </div>
+        <p class="hero-note">Logiciel gratuit et libre (GPL v3) · Windows 10 et 11 · Français et anglais</p>
+      </div>
+
+      <div>
+        <div class="device" aria-label="Aperçu du clavier et de sa configuration">
+          <div class="keys" id="keys"></div>
+          <div class="knobs">
+            <div><div class="knob"></div><p class="knob-label">volume</p></div>
+            <div><div class="knob"></div><p class="knob-label">bureaux</p></div>
+          </div>
+        </div>
+        <div class="device-caption">
+          <span>Essayez : glissez une touche sur une autre pour échanger leurs fonctions.</span>
+          <span class="legend">
+            <span><i class="dot" style="background:var(--device)"></i>dans le clavier</span>
+            <span><i class="dot" style="background:var(--pc)"></i>par l'application PC</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <section id="modes">
+      <div class="section-head">
+        <p class="eyebrow">Deux façons de programmer une touche</p>
+        <h2>Ce qui doit marcher partout reste dans le clavier. Le reste, le PC s'en charge.</h2>
+      </div>
+      <div class="modes">
+        <article class="mode device-card">
+          <h3><span class="tag device-tag">Clavier</span> Stocké dans le clavier</h3>
+          <p>La fonction est écrite dans la mémoire du clavier. Elle fonctionne sans logiciel, sur n'importe quel PC.</p>
+          <ul>
+            <li>Raccourcis et séquences jusqu'à 18 étapes : <kbd>ctrl+c</kbd>, <kbd>win+r, n, o, t, e, p, a, d, enter</kbd></li>
+            <li>Touches multimédia : volume, lecture, piste suivante</li>
+            <li>Clics et molette de souris</li>
+            <li>Texte court, jusqu'à 18 caractères</li>
+          </ul>
+        </article>
+        <article class="mode pc-card">
+          <h3><span class="tag pc-tag">PC</span> Exécuté par l'application</h3>
+          <p>MiniKeyMapper reste discrètement dans la barre des tâches et va plus loin que le clavier seul.</p>
+          <ul>
+            <li>Lancer n'importe quel programme installé</li>
+            <li>Ouvrir une adresse web dans votre navigateur</li>
+            <li>Taper un texte de toute longueur, accents et emojis compris</li>
+            <li>Raccourcis exécutés par Windows</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="fonctions">
+      <div class="section-head">
+        <p class="eyebrow">Fonctions phares</p>
+        <h2>Pensé pour être configuré en deux minutes.</h2>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Vos logiciels, retrouvés pour vous</h3>
+          <p>Pas besoin de chercher un fichier .exe au fond du disque : le bouton <strong>Applications…</strong> liste les
+            logiciels de votre menu Démarrer. Tapez trois lettres, choisissez, c'est réglé.</p>
+          <p>Les applications du Microsoft Store, comme Teams, sont lancées par leur identifiant permanent :
+            la touche continue de fonctionner après leurs mises à jour.</p>
+        </div>
+        <div class="panel picker">
+          <p class="panel-title"><span>Choisir une application</span><span>exemple</span></p>
+          <label class="eyebrow" for="app-search" style="display:block;margin-bottom:6px">Rechercher</label>
+          <input id="app-search" type="search" value="te" autocomplete="off">
+          <ul id="app-list" aria-live="polite"></ul>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Une page web sur une touche</h3>
+          <p>Votre messagerie, votre outil de gestion, ChatGPT ou le site de votre banque : associez une adresse
+            à une touche, elle s'ouvre dans votre navigateur habituel.</p>
+        </div>
+        <div class="panel url-demo">
+          <div class="cap pc-mode"><b>4</b><span>URL</span><span>chatgpt.com</span></div>
+          <dl>
+            <dt>Mode</dt><dd>Par l'application PC</dd>
+            <dt>Type</dt><dd>Ouvrir une URL</dd>
+            <dt>Valeur</dt><dd><code>https://chatgpt.com</code></dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Glisser-déposer pour tout réorganiser</h3>
+          <p>Faites glisser une touche sur une autre : leurs fonctions s'échangent. Maintenez <kbd>Ctrl</kbd> pour
+            copier. Survolez un onglet de couche pendant le glisser pour déposer sur une autre couche.</p>
+          <p>Vous pouvez l'essayer sur le clavier en haut de cette page.</p>
+        </div>
+        <div class="panel">
+          <p class="panel-title"><span>Trois couches de réglages</span><span>bouton de couche</span></p>
+          <p style="color:var(--muted)">Le clavier mémorise trois jeux complets de fonctions : bureautique, montage vidéo,
+            réunions… Un bouton sur le clavier passe de l'un à l'autre, et chaque couche a sa couleur d'éclairage.</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Un raccourci déjà pris ? Il est quand même capturé.</h3>
+          <p>Cliquez sur <strong>Enregistrer</strong> puis appuyez sur la combinaison : elle est capturée sans déclencher
+            sa fonction habituelle, même si votre outil de capture d'écran ou la dictée vocale l'utilise déjà.</p>
+        </div>
+        <div class="panel recorder">
+          <p class="panel-title"><span>Valeur du raccourci</span><span>exemple</span></p>
+          <div class="rec-row">
+            <span class="rec-field">ctrl+win</span>
+            <span class="btn btn-ghost" style="padding:8px 14px;cursor:default">⏺ Enregistrer</span>
+          </div>
+          <p class="rec-note">Fonctionne aussi pour les combinaisons de modificateurs seuls, comme <kbd>Ctrl</kbd> + <kbd>Win</kbd>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="details">
+      <div class="section-head">
+        <p class="eyebrow">Dans le détail</p>
+        <h2>Les petites choses qui évitent les mauvaises surprises.</h2>
+      </div>
+      <div class="grid-3">
+        <div class="mini"><h3>Compris en AZERTY</h3><p>Vous tapez <kbd>ctrl+a</kbd>, vous obtenez Ctrl+A. Le logiciel tient compte de votre disposition de clavier, belge ou française.</p></div>
+        <div class="mini"><h3>Texte fiable</h3><p>Les textes longs sont collés d'un bloc, puis votre presse-papiers est remis en place. Rien ne se mélange.</p></div>
+        <div class="mini"><h3>Éclairage par couche</h3><p>Rétroéclairage fixe en 8 couleurs ou effets à l'appui. Bouton « Essayer » pour voir le rendu avant d'enregistrer.</p></div>
+        <div class="mini"><h3>Molettes polyvalentes</h3><p>Chaque molette a trois fonctions : tourner à gauche, appuyer, tourner à droite. Volume, défilement, onglets…</p></div>
+        <div class="mini"><h3>Aide intégrée</h3><p>Un mode d'emploi complet en français et en anglais, accessible avec <kbd>F1</kbd>, ouvert directement à la bonne section.</p></div>
+        <div class="mini"><h3>Libre et transparent</h3><p>Logiciel libre sous licence GPL v3, code source fourni. Pas de compte, pas d'abonnement, pas de collecte de données.</p></div>
+      </div>
+    </section>
+
+    <section id="offre">
+      <div class="section-head">
+        <p class="eyebrow">Offre</p>
+        <h2>Le clavier prêt à l'emploi, ou le logiciel seul.</h2>
+      </div>
+      <div class="offers">
+        <article class="offer featured">
+          <h3>Pack MiniKeyMapper</h3>
+          <p class="price">XX,XX € <small>TTC</small> <span class="todo">à compléter</span></p>
+          <ul>
+            <li>Mini-clavier 12 touches + 2 molettes, câble USB</li>
+            <li>Logiciel MiniKeyMapper</li>
+            <li>Livraison : <span class="todo">à compléter</span></li>
+          </ul>
+          <a class="btn btn-primary" href="#offre">Commander</a>
+        </article>
+        <article class="offer">
+          <h3>Logiciel seul</h3>
+          <p class="price">Gratuit <small>licence GPL v3</small></p>
+          <ul>
+            <li>Pour un clavier CH57x déjà en votre possession (USB 1189:8842)</li>
+            <li>Exécutable Windows, code source et licence inclus</li>
+            <li>Aucune installation nécessaire</li>
+          </ul>
+          <a class="btn btn-ghost" href="#offre">Télécharger la version 2.1</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="caracteristiques">
+      <div class="section-head">
+        <p class="eyebrow">Caractéristiques</p>
+        <h2>Fiche technique</h2>
+      </div>
+      <div class="specs-wrap">
+        <table class="specs">
+          <tr><th>Touches</th><td>12 touches mécaniques et 2 molettes cliquables (3 fonctions chacune)</td></tr>
+          <tr><th>Couches</th><td>3 jeux de fonctions, sélectionnés par le bouton du clavier</td></tr>
+          <tr><th>Éclairage</th><td>Rétroéclairage fixe 8 couleurs, effets à l'appui 7 couleurs, réglable par couche</td></tr>
+          <tr><th>Connexion</th><td>USB, identifiant 1189:8842 (puce CH57x)</td></tr>
+          <tr><th>Logiciel</th><td>MiniKeyMapper 2.1 pour Windows 10 et 11, français et anglais</td></tr>
+          <tr><th>Sans logiciel</th><td>Raccourcis, multimédia, souris et textes courts restent actifs sur tout PC</td></tr>
+          <tr><th>Dimensions, poids</th><td><span class="todo">à compléter</span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-head">
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2>Avant de commander</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Le clavier fonctionne-t-il sans le logiciel ?</summary>
+          <p>Oui pour tout ce qui est stocké dans le clavier : raccourcis, touches multimédia, souris et textes courts.
+            Lancer un programme, ouvrir une page web ou taper un long texte nécessitent MiniKeyMapper en arrière-plan.</p>
+        </details>
+        <details>
+          <summary>Est-ce compatible avec Mac ?</summary>
+          <p>Le logiciel est disponible pour Windows 10 et 11. Une fois programmé, le clavier fonctionne comme un clavier
+            USB ordinaire sur d'autres ordinateurs, pour les fonctions stockées dans le clavier.</p>
+        </details>
+        <details>
+          <summary>J'ai déjà un mini-clavier de ce type. Le logiciel le reconnaîtra-t-il ?</summary>
+          <p>MiniKeyMapper est vérifié avec les claviers CH57x 12 touches + 2 molettes à l'identifiant USB 1189:8842.
+            Vous trouverez cet identifiant dans le Gestionnaire de périphériques de Windows.</p>
+        </details>
+        <details>
+          <summary>Windows affiche « Windows a protégé votre ordinateur ». Est-ce normal ?</summary>
+          <p>Oui, cet avertissement s'affiche pour les programmes récents peu diffusés. Cliquez sur « Informations
+            complémentaires », puis sur « Exécuter quand même ».</p>
+        </details>
+        <details>
+          <summary>Pourquoi le logiciel est-il gratuit ?</summary>
+          <p>MiniKeyMapper est un logiciel libre sous licence GPL v3 : vous pouvez l'utiliser, l'étudier et le partager.
+            Le code source est fourni avec le programme.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>MiniKeyMapper — logiciel libre sous licence GNU GPL v3. Format de programmation établi d'après le projet
+      ch57x-keyboard-tool de Mikhail Trishchenkov (licence MIT).</p>
+    <p>MiniKeyMapper est un projet indépendant, sans lien avec le fabricant du mini-clavier. Mentions légales,
+      conditions de vente et contact : <span class="todo">à compléter</span></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // --- clavier : 12 touches, glisser-déposer pour échanger (souris et tactile) ---
+  var keys = [
+    { m: 'pc', t: 'Lancer', v: 'Teams' },
+    { m: 'pc', t: 'URL', v: 'chatgpt.com' },
+    { m: 'pc', t: 'Texte', v: 'Cordialement,' },
+    { m: 'device', t: 'Raccourci', v: 'win+h' },
+    { m: 'pc', t: 'Lancer', v: 'Excel' },
+    { m: 'device', t: 'Raccourci', v: 'ctrl+c' },
+    { m: 'device', t: 'Raccourci', v: 'ctrl+v' },
+    { m: 'pc', t: 'URL', v: 'webmail' },
+    { m: 'device', t: 'Média', v: 'lecture' },
+    { m: 'device', t: 'Raccourci', v: 'win+shift+s' },
+    { m: '', t: '', v: '' },
+    { m: 'pc', t: 'Lancer', v: 'Calculatrice' }
+  ];
+  var grid = document.getElementById('keys');
+  var dragFrom = null;
+
+  function render() {
+    grid.innerHTML = '';
+    keys.forEach(function (k, i) {
+      var el = document.createElement('div');
+      el.className = 'cap' + (k.m === 'pc' ? ' pc-mode' : k.m === 'device' ? ' device-mode' : '');
+      el.draggable = true;
+      el.dataset.i = i;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'Touche ' + (i + 1) + (k.t ? ', ' + k.t + ' ' + k.v : ', non configurée'));
+      el.innerHTML = '<b>' + (i + 1) + '</b><span>' + (k.t || '—') + '</span><span>' + (k.v || '') + '</span>';
+      grid.appendChild(el);
+    });
+  }
+  function swap(a, b) {
+    if (a === b || a == null || b == null) return;
+    var tmp = keys[a]; keys[a] = keys[b]; keys[b] = tmp;
+    render();
+    [a, b].forEach(function (i) { grid.children[i].classList.add('swapped'); });
+  }
+  grid.addEventListener('dragstart', function (e) {
+    var c = e.target.closest('.cap'); if (!c) return;
+    dragFrom = +c.dataset.i; c.classList.add('dragging');
+    try { e.dataTransfer.setData('text/plain', c.dataset.i); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+  });
+  grid.addEventListener('dragend', function () { render(); });
+  grid.addEventListener('dragover', function (e) {
+    var c = e.target.closest('.cap'); if (!c) return;
+    e.preventDefault();
+    Array.prototype.forEach.call(grid.children, function (n) { n.classList.toggle('over', n === c); });
+  });
+  grid.addEventListener('drop', function (e) {
+    var c = e.target.closest('.cap'); if (!c) return;
+    e.preventDefault(); swap(dragFrom, +c.dataset.i); dragFrom = null;
+  });
+  // tactile : pas de glisser natif sur mobile, on suit le doigt
+  grid.addEventListener('touchstart', function (e) {
+    var c = e.target.closest('.cap'); if (c) { dragFrom = +c.dataset.i; c.classList.add('dragging'); }
+  }, { passive: true });
+  grid.addEventListener('touchmove', function (e) {
+    if (dragFrom == null) return;
+    e.preventDefault();
+    var t = e.touches[0], under = document.elementFromPoint(t.clientX, t.clientY);
+    var c = under && under.closest && under.closest('.cap');
+    Array.prototype.forEach.call(grid.children, function (n) { n.classList.toggle('over', n === c); });
+  }, { passive: false });
+  grid.addEventListener('touchend', function (e) {
+    if (dragFrom == null) return;
+    var t = e.changedTouches[0], under = document.elementFromPoint(t.clientX, t.clientY);
+    var c = under && under.closest && under.closest('.cap');
+    var from = dragFrom; dragFrom = null;
+    if (c) swap(from, +c.dataset.i); else render();
+  });
+  render();
+
+  // --- recherche d'applications (exemple) ---
+  var apps = [
+    ['Microsoft Teams', 'Store'], ['Calculatrice', 'Store'], ['Excel', 'Office'], ['Word', 'Office'],
+    ['Outlook', 'Office'], ['Notepad++', 'programme'], ['Spotify', 'Store'], ['Google Chrome', 'programme'],
+    ['Firefox', 'programme'], ['VLC media player', 'programme'], ['Paint', 'Store'], ['Thunderbird', 'programme'],
+    ['TeamViewer', 'programme'], ['Bloc-notes', 'Store']
+  ];
+  var input = document.getElementById('app-search'), list = document.getElementById('app-list');
+  function filter() {
+    var q = input.value.trim().toLowerCase();
+    var hits = apps.filter(function (a) { return a[0].toLowerCase().indexOf(q) !== -1; });
+    list.innerHTML = hits.length
+      ? hits.map(function (a) { return '<li><span>' + a[0] + '</span><small>' + a[1] + '</small></li>'; }).join('')
+      : '<li class="empty">Aucune application ne correspond.</li>';
+  }
+  input.addEventListener('input', filter);
+  filter();
+})();
+</script>
