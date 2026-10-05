@@ -67,6 +67,14 @@ QPushButton[class="key"] { background: #444; color: #fff; border-radius: 6px; pa
 QPushButton[class="key"]:hover { background: #555; }
 QPushButton[class="key"][mode="device"] { background: #2e5d3a; }
 QPushButton[class="key"][mode="pc"] { background: #1f4f80; }
+QPushButton[class="knob"] {
+    color: #fff; border-radius: 46px; border: 4px solid #15191e; font-size: 8pt;
+    background: qradialgradient(cx:0.35, cy:0.3, radius:0.85, fx:0.35, fy:0.3,
+                                stop:0 #5d6570, stop:0.75 #23282f);
+}
+QPushButton[class="knob"]:hover { border-color: #555; }
+QPushButton[class="knob"][mode="device"] { border-color: #3f9562; }
+QPushButton[class="knob"][mode="pc"] { border-color: #4a8fd1; }
 QPushButton[class="side"] { background: #333; color: #fff; border-radius: 6px; padding: 8px; }
 QPushButton[class="side"]:hover { background: #444; }
 """
@@ -556,7 +564,11 @@ class MainWindow(QWidget):
             title.setAlignment(Qt.AlignmentFlag.AlignCenter); box.addWidget(title)
             row = QHBoxLayout(); row.setSpacing(6)
             for a in range(3):
-                b = self._make_key(device.NUM_BUTTONS + 3 * k + a, 90, 80)
+                if a == 1:  # appui : dessiné comme une molette ronde, entre ses deux rotations
+                    b = self._make_key(device.NUM_BUTTONS + 3 * k + a, 92, 92, 'knob')
+                    row.addWidget(b, 0, Qt.AlignmentFlag.AlignVCenter)
+                    continue
+                b = self._make_key(device.NUM_BUTTONS + 3 * k + a, 84, 70)
                 row.addWidget(b)
             box.addLayout(row); knobs.addLayout(box)
         knobs.addStretch()
@@ -597,8 +609,8 @@ class MainWindow(QWidget):
         self._poll_device()
 
     # --- construction ------------------------------------------------------
-    def _make_key(self, slot, w, h):
-        b = SlotButton(slot, self); b.setProperty('class', 'key'); b.setFixedSize(w, h)
+    def _make_key(self, slot, w, h, cls='key'):
+        b = SlotButton(slot, self); b.setProperty('class', cls); b.setFixedSize(w, h)
         b.clicked.connect(partial(self._edit, slot))
         b.dropped.connect(self._drop)
         b.setToolTip(config.slot_name(slot))
@@ -616,6 +628,10 @@ class MainWindow(QWidget):
         v = a['value']
         if a['kind'] == 'launch':
             v = apps.display_name(v)
+        elif a['kind'] == 'media':
+            v = tr(MEDIA_LABELS.get(v, v))
+        elif a['kind'] == 'mouse':
+            v = tr(MOUSE_LABELS.get(v, v))
         v = v if len(v) <= 16 else v[:15] + '…'
         return f"{head}\n{tr(SHORT_KINDS[a['mode'], a['kind']])}\n{v}"
 
