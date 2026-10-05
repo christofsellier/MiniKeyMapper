@@ -83,8 +83,13 @@ Affectation : `03 fe <id> <couche+1> <type> 00 00 00 00 00 <données…>` puis
 Configuration d'usine (couche 1) : touches = a…l, molette 1 = volume −/muet/+,
 molette 2 = 4/5/6. Bouton « Restaurer usine ».
 
-Protocole issu de [kriomant/ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool),
-vérifié sur le matériel.
+Format de programmation établi d'après [ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool)
+de Mikhail Trishchenkov (kriomant, licence MIT), puis vérifié et complété sur le matériel
+(par exemple : sur ce clavier, l'extinction des LED est `0x10` et non `0x00`).
+Voir [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+MiniKeyMapper est un projet indépendant, sans lien avec le fabricant du clavier ni avec l'éditeur
+du logiciel fourni avec celui-ci (`MINI_KEYBOARD.exe`), dont il ne contient aucun fichier.
 
 ## Licence
 

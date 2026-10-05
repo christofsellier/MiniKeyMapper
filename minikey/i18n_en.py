@@ -13,6 +13,8 @@ EN = {
     'ℹ️ À propos': 'ℹ️ About',
     'À propos de MiniKeyMapper': 'About MiniKeyMapper',
     'Voir la licence': 'View license',
+    'Avis tiers': 'Third-party notices',
+    'Avis concernant les composants tiers': 'Third-party notices',
     'Licence publique générale GNU v3': 'GNU General Public License v3',
     'Ouvrir le dossier de configuration': 'Open configuration folder',
     '❓ Aide': '❓ Help',

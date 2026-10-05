@@ -1,0 +1,57 @@
+MiniKeyMapper — avis concernant les composants tiers / third-party notices
+==========================================================================
+
+1. Protocole de programmation du clavier / Keyboard programming protocol
+------------------------------------------------------------------------
+Le format des trames de programmation (affectation des touches, LED) a été établi d'après
+le projet ch57x-keyboard-tool (https://github.com/kriomant/ch57x-keyboard-tool), puis
+vérifié et complété sur le matériel. Aucun code de ce projet n'est inclus tel quel ; ses
+formats et valeurs de référence ont été réimplémentés en Python.
+
+The programming frame format (key assignments, LEDs) was established from the
+ch57x-keyboard-tool project, then verified and extended on the hardware. No code from that
+project is included verbatim; its formats and reference values were reimplemented in Python.
+
+ch57x-keyboard-tool — MIT License
+
+Copyright 2023 Mikhail Trishchenkov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Bibliothèques incluses dans l'exécutable / Libraries bundled in the executable
+-------------------------------------------------------------------------------
+- Python 3.13 — Python Software Foundation License — https://www.python.org
+- Qt 6.9 — GNU LGPL v3 — The Qt Company — https://www.qt.io
+- PyQt6 6.9 — GNU GPL v3 — Riverbank Computing — https://www.riverbankcomputing.com
+- keyboard 0.13 — MIT License — BoppreH — https://github.com/boppreh/keyboard
+- hidapi 0.14 (cython-hidapi) — BSD / GNU GPL v3 — https://github.com/trezor/cython-hidapi
+- PyInstaller 6.13 (chargeur / bootloader) — GNU GPL v2+ with bootloader exception
+  — https://pyinstaller.org
+
+
+3. Indépendance / Independence
+------------------------------
+MiniKeyMapper est un projet indépendant. Il n'est affilié ni au fabricant du mini-clavier,
+ni à l'éditeur du logiciel de configuration fourni avec celui-ci, et ne contient aucun de
+leurs fichiers. Les noms de produits cités appartiennent à leurs détenteurs respectifs.
+
+MiniKeyMapper is an independent project. It is not affiliated with the mini keyboard
+manufacturer or with the publisher of the configuration software supplied with it, and
+contains none of their files. Product names mentioned belong to their respective owners.

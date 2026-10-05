@@ -5,3 +5,5 @@ __pycache__/
 profil.json
 *.tmp
 release/
+# Logiciel d origine du fabricant (propriétaire) : ne jamais versionner ni redistribuer
+12KV2 MOLD 12KV3 kepad tool 12.02/

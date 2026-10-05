@@ -50,8 +50,11 @@ garantie implicite de QUALITÉ MARCHANDE ou d'ADÉQUATION À UN USAGE PARTICULIE
 de détails (bouton « Voir la licence »).</p>
 <p><b>Code source</b> : fourni avec le programme ({SOURCE_ZIP}).</p>
 <h3>Remerciements</h3>
-<p>Le protocole de programmation du clavier s'appuie sur le travail du projet
-<a href="{REFERENCE_URL}">ch57x-keyboard-tool</a> de kriomant (licence MIT).</p>
+<p>Le format de programmation du clavier a été établi d'après le projet
+<a href="{REFERENCE_URL}">ch57x-keyboard-tool</a> de Mikhail Trishchenkov (kriomant), sous licence MIT,
+puis vérifié et complété sur le matériel. Voir « Avis tiers ».</p>
+<p><i>MiniKeyMapper est un projet indépendant, sans lien avec le fabricant du mini-clavier ni avec l'éditeur
+du logiciel fourni avec celui-ci.</i></p>
 <h3>Composants tiers</h3>
 <table cellpadding="3"><tr><th align="left">Composant</th><th align="left">Licence</th>
 <th align="left">Auteur</th></tr>{rows}</table>"""
@@ -67,8 +70,11 @@ even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE
 details (“View license” button).</p>
 <p><b>Source code</b>: provided with the program ({SOURCE_ZIP}).</p>
 <h3>Acknowledgements</h3>
-<p>The keyboard programming protocol builds on the work of the
-<a href="{REFERENCE_URL}">ch57x-keyboard-tool</a> project by kriomant (MIT license).</p>
+<p>The keyboard programming format was established from the
+<a href="{REFERENCE_URL}">ch57x-keyboard-tool</a> project by Mikhail Trishchenkov (kriomant), MIT license,
+then verified and extended on the hardware. See “Third-party notices”.</p>
+<p><i>MiniKeyMapper is an independent project, not affiliated with the mini keyboard manufacturer or with the
+publisher of the software supplied with it.</i></p>
 <h3>Third-party components</h3>
 <table cellpadding="3"><tr><th align="left">Component</th><th align="left">License</th>
 <th align="left">Author</th></tr>{rows}</table>"""
@@ -76,22 +82,24 @@ details (“View license” button).</p>
 <h2 style="color:#1f4f80;">{APP_NAME} {APP_VERSION}</h2>{body}</body></html>"""
 
 
-def license_path(base_path):
-    return os.path.join(base_path, 'LICENSE')
+def license_path(base_path, name='LICENSE'):
+    return os.path.join(base_path, name)
 
 
 class LicenseDialog(QDialog):
-    def __init__(self, base_path, parent=None):
+    """Affiche un fichier texte livré avec le programme (licence, avis tiers)."""
+
+    def __init__(self, base_path, parent=None, name='LICENSE', title=None):
         super().__init__(parent)
-        self.setWindowTitle(tr("Licence publique générale GNU v3"))
+        self.setWindowTitle(title or tr("Licence publique générale GNU v3"))
         self.resize(700, 640)
         text = QPlainTextEdit(); text.setReadOnly(True)
         text.setFont(QFont('Consolas', 9))
         try:
-            with open(license_path(base_path), encoding='utf-8') as f:
+            with open(license_path(base_path, name), encoding='utf-8') as f:
                 text.setPlainText(f.read())
         except OSError:
-            text.setPlainText(GPL_URL)
+            text.setPlainText(GPL_URL if name == 'LICENSE' else REFERENCE_URL)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         bb.rejected.connect(self.reject)
         lay = QVBoxLayout(self); lay.addWidget(text); lay.addWidget(bb)
@@ -116,5 +124,9 @@ class AboutDialog(QDialog):
         lic = QPushButton(tr("Voir la licence"))
         lic.clicked.connect(lambda: LicenseDialog(self.base_path, self).exec())
         bb.addButton(lic, QDialogButtonBox.ButtonRole.ActionRole)
+        notices = QPushButton(tr("Avis tiers"))
+        notices.clicked.connect(lambda: LicenseDialog(self.base_path, self, 'THIRD-PARTY-NOTICES.txt',
+                                                      tr("Avis concernant les composants tiers")).exec())
+        bb.addButton(notices, QDialogButtonBox.ButtonRole.ActionRole)
         bb.rejected.connect(self.reject)
         lay = QVBoxLayout(self); lay.addLayout(head); lay.addWidget(bb)
