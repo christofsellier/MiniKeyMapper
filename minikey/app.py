@@ -202,6 +202,11 @@ class ActionDialog(QDialog):
         form = QFormLayout()
         form.addRow(tr("Type :"), self.kind)
         form.addRow(tr("Valeur :"), self.stack)
+        self.label_edit = QLineEdit()
+        self.label_edit.setMaxLength(30)
+        self.label_edit.setPlaceholderText(tr("Facultatif : texte affiché sur la touche (ex. Google)"))
+        self.label_label = QLabel(tr("Nom affiché :"))
+        form.addRow(self.label_label, self.label_edit)
         form.addRow(self.delay_label, self.delay)
         form.addRow(self.method_label, self.method)
         lay.addLayout(form)
@@ -221,6 +226,7 @@ class ActionDialog(QDialog):
                     and not os.path.exists(value)):
                 value = apps.store_app_id(value) or value
             self._set_value(value)
+            self.label_edit.setText(action.get('label', ''))
             self.delay.setValue(int(action.get('delay', 0) or 0))
             self.method.setCurrentIndex(max(self.method.findData(action.get('method', 'paste')), 0))
         self._refresh()
@@ -317,6 +323,8 @@ class ActionDialog(QDialog):
             a['delay'] = self.delay.value()
         if mode == 'pc' and a['kind'] == 'text' and self.method.currentData() == 'type':
             a['method'] = 'type'
+        if self.label_edit.text().strip():
+            a['label'] = self.label_edit.text().strip()
         return a
 
     def _validate(self, *_):
@@ -626,8 +634,12 @@ class MainWindow(QWidget):
         if not a:
             return f"{head}\n—"
         v = a['value']
+        if a.get('label'):
+            return f"{head}\n{tr(SHORT_KINDS[a['mode'], a['kind']])}\n{a['label']}"
         if a['kind'] == 'launch':
             v = apps.display_name(v)
+        elif a['kind'] == 'url':
+            v = url_site(v)
         elif a['kind'] == 'media':
             v = tr(MEDIA_LABELS.get(v, v))
         elif a['kind'] == 'mouse':
@@ -644,7 +656,9 @@ class MainWindow(QWidget):
             b.style().unpolish(b); b.style().polish(b)
         dirty = []
         if self.profile != self.saved: dirty.append(tr("modifications non enregistrées"))
-        if self.profile['layers'] != self.flashed or self.profile['leds'] != self.flashed_leds:
+        # Le nom affiché ne concerne que l'interface : le changer ne demande pas de renvoi au clavier
+        if (without_labels(self.profile['layers']) != without_labels(self.flashed)
+                or self.profile['leds'] != self.flashed_leds):
             dirty.append(tr("pas encore envoyé au clavier"))
         self.state_label.setText("⚠ " + ", ".join(dirty) if dirty else tr("✔ À jour"))
         self.state_label.setStyleSheet("color:#e65100;" if dirty else "color:#2e7d32;")
@@ -857,6 +871,19 @@ class MainWindow(QWidget):
             self._hinted = True
             self.tray.showMessage(APP_NAME, tr("MiniKeyMapper reste actif dans la barre des tâches. "
                                   "Clic droit sur l'icône → Quitter pour le fermer."))
+
+
+def url_site(url):
+    """'https://www.google.be/search?q=x' -> 'google.be' (nom court pour une touche)."""
+    from urllib.parse import urlsplit
+    host = urlsplit(url if '://' in url else 'http://' + url).hostname or url
+    return host[4:] if host.startswith('www.') else host
+
+
+def without_labels(layers):
+    if not layers:
+        return layers
+    return [[{k: v for k, v in a.items() if k != 'label'} for a in layer] for layer in layers]
 
 
 def save_language(setting):

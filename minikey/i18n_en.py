@@ -87,6 +87,8 @@ EN = {
     'Non configuré': 'Not configured',
     'Type :': 'Type:',
     'Valeur :': 'Value:',
+    'Nom affiché :': 'Display name:',
+    'Facultatif : texte affiché sur la touche (ex. Google)': 'Optional: text shown on the key (e.g. Google)',
     'Délai entre frappes :': 'Delay between keystrokes:',
     'Méthode :': 'Method:',
     'Coller via le presse-papiers (fiable)': 'Paste via clipboard (reliable)',
