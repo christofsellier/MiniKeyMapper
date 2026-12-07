@@ -224,7 +224,7 @@ def bind_frames(slot, layer, hw):
 #
 # Affectation : 03 fd <id> <couche+1> <type> 01 <nb> 00 00 <entrées de 3 octets…>
 #   puis UNE trame de fin 03 fd fe ff après toutes les affectations.
-# - id : touches 1–12, molettes 13–18 (gauche/appui/droite de la molette 1, puis 2)
+# - id : touches 1–12 ; molette 1 = 16–18, molette 2 = 13–15 (gauche/appui/droite)
 # - type 1 clavier : chaque entrée = <code> 00 00 ; les modificateurs sont des codes à
 #   part (f1 Ctrl, f2 Shift, f3 Alt, f4 Win, f5–f8 les mêmes à droite) placés avant
 #   la touche qu'ils modifient. 18 entrées au maximum.
@@ -266,8 +266,13 @@ def rgb_led_frame(layer, mode, colors):
 
 
 def key_id_v2(slot):
-    if 0 <= slot < NUM_BUTTONS + 3 * NUM_KNOBS:
+    """Touches 1–12 ; molettes : la molette 1 (en haut) est 16–18, la molette 2 est 13–15
+    (constaté sur le clavier 514C:8850 : l'ordre des molettes est inversé)."""
+    if 0 <= slot < NUM_BUTTONS:
         return slot + 1
+    knob, action = divmod(slot - NUM_BUTTONS, 3)
+    if 0 <= knob < NUM_KNOBS:
+        return 13 + 3 * (NUM_KNOBS - 1 - knob) + action
     raise ValueError(f"slot invalide : {slot}")
 
 
