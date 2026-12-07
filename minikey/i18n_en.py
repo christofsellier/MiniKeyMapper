@@ -194,6 +194,8 @@ EN = {
     'Non envoyé (pas encore pris en charge sur ce clavier, utiliser le mode PC) :': 'Not sent (not supported on this keyboard yet, use PC mode):',
     "Ce modèle de clavier ne prend pas encore en charge les actions souris dans le clavier. Utiliser le mode PC ou un raccourci.": 'This keyboard model does not support mouse actions stored in the keyboard yet. Use PC mode or a shortcut.',
     "Cette touche multimédia n'est pas encore prise en charge par ce modèle de clavier. Utiliser le mode PC.": 'This media key is not supported on this keyboard model yet. Use PC mode.',
+    'Zoom avant (Ctrl + molette)': 'Zoom in (Ctrl + wheel)',
+    'Zoom arrière (Ctrl + molette)': 'Zoom out (Ctrl + wheel)',
     'Mini-clavier CH57x introuvable (USB {ids}). Est-il branché ?': 'CH57x mini keyboard not found (USB {ids}). Is it plugged in?',
     "Impossible d'ouvrir le clavier : {e}": 'Cannot open the keyboard: {e}',
     'écriture refusée : {e}': 'write refused: {e}',

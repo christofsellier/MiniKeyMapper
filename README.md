@@ -97,6 +97,7 @@ Une version > 9 utilise ce format (retrouvé dans `MINI_KEYBOARD.exe`, vérifié
   écrite par le logiciel d'origine ; codes < 0x100 seulement pour l'instant).
 - Souris : `03 fd <id> <couche+1> 03 01 04 00 00 <modif> 00 00 <boutons> 00 00 <X> 00 00 <Y> 00 00 <molette>`
   (boutons 01 gauche, 02 droit, 04 milieu ; molette 01 haut, ff bas ; modif f1 Ctrl… ; relevé).
+  Zoom avant / arrière = Ctrl (f1) + molette.
 - Pas encore pris en charge sur ce modèle : délais stockés dans le clavier.
 - Diagnostic : voir les options en tête de `tools/diag_hid.py`.
 

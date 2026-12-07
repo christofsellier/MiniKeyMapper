@@ -63,6 +63,9 @@ MEDIA_CODES = {
 }
 
 MOUSE_BUTTONS = {'left': 0x01, 'right': 0x02, 'middle': 0x04}
+# Molette : (sens, modificateur). Zoom = Ctrl + molette.
+MOUSE_WHEEL = {'wheelup': (0x01, None), 'wheeldown': (0xff, None),
+               'zoomin': (0x01, 'ctrl'), 'zoomout': (0xff, 'ctrl')}
 
 # LED : un réglage par couche pour tout le clavier (pas de couleur par touche connue).
 LED_MODES = {'off': 0, 'backlight': 1, 'shock': 2, 'shock2': 3, 'press': 4}
@@ -176,7 +179,7 @@ def bind_frames(slot, layer, hw):
     hw = {'kind': 'keys', 'value': 'ctrl+c, ctrl+v', 'delay': 0}
        | {'kind': 'text', 'value': 'bonjour', 'delay': 0}
        | {'kind': 'media', 'value': 'volumeup'}
-       | {'kind': 'mouse', 'value': 'left'|'right'|'middle'|'wheelup'|'wheeldown'}
+       | {'kind': 'mouse', 'value': 'left'|'right'|'middle'|'wheelup'|'wheeldown'|'zoomin'|'zoomout'}
     """
     if not 0 <= layer < NUM_LAYERS:
         raise ValueError("couche invalide")
@@ -203,8 +206,10 @@ def bind_frames(slot, layer, hw):
         v = hw['value'].lower()
         if v in MOUSE_BUTTONS:
             frames.append(head + [3, 0, 0, 0, 0, 0, 0x01, 0, MOUSE_BUTTONS[v]])
-        elif v in ('wheelup', 'wheeldown'):
-            frames.append(head + [3, 0, 0, 0, 0, 0, 0x03, 0, 0, 0, 0, 1 if v == 'wheelup' else 0xff])
+        elif v in MOUSE_WHEEL:
+            # 03 <modificateur> 00 00 00 <cran> (format k884x de ch57x-keyboard-tool)
+            delta, mod = MOUSE_WHEEL[v]
+            frames.append(head + [3, 0, 0, 0, 0, 0, 0x03, MODIFIERS[mod] if mod else 0, 0, 0, 0, delta])
         else:
             raise ValueError(f"action souris inconnue : {v!r}")
     else:
@@ -287,8 +292,11 @@ def bind_frames_v2(slot, layer, hw):
         msg = [REPORT_ID, 0xfd, key_id_v2(slot), layer + 1, 3, 1, 4, 0, 0] + [0] * 13
         if v in MOUSE_BUTTONS:
             msg[12] = MOUSE_BUTTONS[v]
-        elif v in ('wheelup', 'wheeldown'):
-            msg[21] = 0x01 if v == 'wheelup' else 0xff
+        elif v in MOUSE_WHEEL:
+            delta, mod = MOUSE_WHEEL[v]
+            msg[21] = delta
+            if mod:  # relevé : Ctrl + molette = f1 dans la 1re entrée
+                msg[9] = dict((b, c) for b, c in V2_MODIFIER_CODES)[MODIFIERS[mod]]
         else:
             raise ValueError(f"action souris inconnue : {v!r}")
         return [msg]

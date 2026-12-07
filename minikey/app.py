@@ -48,6 +48,7 @@ MEDIA_LABELS = {
 MOUSE_LABELS = {
     'left': "Clic gauche", 'right': "Clic droit", 'middle': "Clic milieu",
     'wheelup': "Molette vers le haut", 'wheeldown': "Molette vers le bas",
+    'zoomin': "Zoom avant (Ctrl + molette)", 'zoomout': "Zoom arrière (Ctrl + molette)",
 }
 
 LED_MODE_LABELS = {
