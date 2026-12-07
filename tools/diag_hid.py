@@ -9,7 +9,7 @@
     python tools/diag_hid.py --ledread          -> relit les LED des 3 couches (lecture seule)
     python tools/diag_hid.py --led2 1 ff0000    -> LED couche 1, mode 1, rouge (modèles récents)
     python tools/diag_hid.py --ledmap           -> positions 1/2/3/12 en rouge/vert/bleu/blanc
-    python tools/diag_hid.py --led   -> en plus, essaie LED rouge fixe sur la couche 1
+    python tools/diag_hid.py --led             -> ANCIEN modèle 1189:8842 seulement : LED rouge, couche 1
 
 Nécessite : pip install hidapi
 """
