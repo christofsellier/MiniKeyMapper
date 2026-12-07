@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
     QFileDialog, QLabel, QLineEdit, QComboBox, QMessageBox, QDialog,
     QDialogButtonBox, QFrame, QRadioButton, QButtonGroup, QSpinBox, QStackedWidget,
     QSystemTrayIcon, QMenu, QTabBar, QFormLayout, QListWidget, QListWidgetItem, QTextBrowser,
+    QColorDialog,
 )
 
 from . import apps, config, device
@@ -456,6 +457,14 @@ class SlotButton(QPushButton):
         self.slot, self.window_ = slot, window
         self.setAcceptDrops(True)
         self._press_pos = None
+        self.base_style = ""
+
+    def set_base_style(self, css):
+        self.base_style = css
+        self.setStyleSheet(css)
+
+    def contextMenuEvent(self, e):
+        self.window_._key_context_menu(self.slot, e.globalPos())
 
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:
@@ -485,10 +494,10 @@ class SlotButton(QPushButton):
             self.setStyleSheet("border: 2px dashed #ffd54f;")
 
     def dragLeaveEvent(self, e):
-        self.setStyleSheet("")
+        self.setStyleSheet(self.base_style)
 
     def dropEvent(self, e):
-        self.setStyleSheet("")
+        self.setStyleSheet(self.base_style)
         layer, slot = map(int, bytes(e.mimeData().data(SLOT_MIME)).decode().split(':'))
         copy_ = bool(e.modifiers() & Qt.KeyboardModifier.ControlModifier)
         e.setDropAction(Qt.DropAction.CopyAction if copy_ else Qt.DropAction.MoveAction)
@@ -522,6 +531,8 @@ class MainWindow(QWidget):
         self.saved = copy.deepcopy(self.profile)
         self.flashed = self.profile.get('flashed')  # couches telles qu'écrites dans le clavier
         self.flashed_leds = self.profile.get('flashed_leds', [None] * config.NUM_LAYERS)
+        self.flashed_leds_rgb = self.profile.get('flashed_leds_rgb', [None] * config.NUM_LAYERS)
+        self._was_connected = False
         self.layer = 0
         self.really_quit = False
         self.tray = None
@@ -541,7 +552,9 @@ class MainWindow(QWidget):
         root.addWidget(self.tabs)
 
         # LED de la couche (réglage global : le clavier ne gère pas de couleur par touche)
-        led_row = QHBoxLayout(); root.addLayout(led_row)
+        led_outer = QHBoxLayout(); root.addLayout(led_outer)
+        self.led_classic = QWidget(); led_outer.addWidget(self.led_classic)
+        led_row = QHBoxLayout(self.led_classic); led_row.setContentsMargins(0, 0, 0, 0)
         led_row.addWidget(QLabel(tr("💡 LED de cette couche :")))
         self.led_mode = QComboBox()
         for key, label in LED_MODE_LABELS.items():
@@ -554,6 +567,27 @@ class MainWindow(QWidget):
         led_row.addStretch()
         self.led_mode.currentIndexChanged.connect(self._led_changed)
         self.led_color.currentIndexChanged.connect(self._led_changed)
+
+        # LED des claviers RGB : mode + couleur de couche, couleur propre par touche (clic droit)
+        self.led_rgb = QWidget(); led_outer.addWidget(self.led_rgb)
+        rgb_row = QHBoxLayout(self.led_rgb); rgb_row.setContentsMargins(0, 0, 0, 0)
+        rgb_row.addWidget(QLabel(tr("💡 LED de cette couche :")))
+        self.rgb_mode = QComboBox()
+        self.rgb_mode.addItem(tr("Inchangé"), None)
+        for m, (label, _) in device.RGB_LED_MODES.items():
+            self.rgb_mode.addItem(tr(label), m)
+        self.rgb_color = QPushButton(); self.rgb_color.setFixedWidth(110)
+        self.rgb_color.setToolTip(tr("Couleur de toute la couche (une touche peut avoir la sienne : clic droit sur la touche)"))
+        self.rgb_color.clicked.connect(self._pick_layer_color)
+        self.rgb_test = QPushButton(tr("Essayer"))
+        self.rgb_test.setToolTip(tr("Applique tout de suite ce réglage LED au clavier, pour voir le rendu"))
+        self.rgb_test.clicked.connect(self._try_led)
+        hint = QLabel(tr("Clic droit sur une touche : couleur propre")); hint.setStyleSheet("color:#888;")
+        for w in (self.rgb_mode, self.rgb_color, self.rgb_test, hint):
+            rgb_row.addWidget(w)
+        rgb_row.addStretch()
+        self.rgb_mode.currentIndexChanged.connect(self._rgb_mode_changed)
+        led_outer.addStretch()
 
         top = QHBoxLayout(); root.addLayout(top)
         pad = QFrame(); pad.setObjectName('pad'); top.addWidget(pad, 4)
@@ -608,6 +642,7 @@ class MainWindow(QWidget):
         root.addWidget(legend)
         self.state_label = QLabel(); root.addWidget(self.state_label)
 
+        self._show_led_ui()
         self._load_led()
         self.led_test.setEnabled(self._current_led() is not None)
         self._refresh_all()
@@ -653,19 +688,38 @@ class MainWindow(QWidget):
             b.setText(self._label(slot))
             b.setToolTip(f"{config.slot_name(slot)}\n{a.get('value', '') if a else tr('non configuré')}")
             b.setProperty('mode', a.get('mode', '') if a else '')
+            b.set_base_style(self._key_led_css(slot))
             b.style().unpolish(b); b.style().polish(b)
         dirty = []
         if self.profile != self.saved: dirty.append(tr("modifications non enregistrées"))
         # Le nom affiché ne concerne que l'interface : le changer ne demande pas de renvoi au clavier
         if (without_labels(self.profile['layers']) != without_labels(self.flashed)
-                or self.profile['leds'] != self.flashed_leds):
+                or self.profile['leds'] != self.flashed_leds
+                or self.profile['leds_rgb'] != self.flashed_leds_rgb):
             dirty.append(tr("pas encore envoyé au clavier"))
         self.state_label.setText("⚠ " + ", ".join(dirty) if dirty else tr("✔ À jour"))
         self.state_label.setStyleSheet("color:#e65100;" if dirty else "color:#2e7d32;")
 
     def _poll_device(self):
         found = bool(device.find_devices())
-        self.device_label.setText(tr("🟢 Clavier connecté") if found else tr("🔴 Clavier non détecté"))
+        if found and not self._was_connected:
+            kind = device.detect_kind()
+            if kind and kind != self.profile.get('keyboard'):
+                # Info matérielle, pas une modification de l'utilisateur
+                self.profile['keyboard'] = kind
+                self.saved['keyboard'] = kind
+                try:
+                    config.save(self.saved if self.profile != self.saved else self.profile)
+                except OSError:
+                    pass
+                self._show_led_ui()
+                self._load_led()
+                self._refresh_all()
+        self._was_connected = found
+        text = tr("🟢 Clavier connecté") if found else tr("🔴 Clavier non détecté")
+        if found and self.is_rgb():
+            text += " " + tr("(LED RGB)")
+        self.device_label.setText(text)
 
     # --- actions -----------------------------------------------------------
     def _set_layer(self, i):
@@ -674,7 +728,92 @@ class MainWindow(QWidget):
         self._refresh_all()
 
     # --- LED ---------------------------------------------------------------
+    def is_rgb(self):
+        return self.profile.get('keyboard') == 'rgb'
+
+    def _show_led_ui(self):
+        self.led_classic.setVisible(not self.is_rgb())
+        self.led_rgb.setVisible(self.is_rgb())
+
+    def _rgb_led(self):
+        return self.profile['leds_rgb'][self.layer]
+
+    def _key_led_css(self, slot):
+        led = self._rgb_led() if self.is_rgb() else None
+        if not led or slot >= device.NUM_BUTTONS or not device.RGB_LED_MODES[led['mode']][1]:
+            return ""
+        color = (led.get('keys') or {}).get(str(slot), led.get('color', '#ffffff'))
+        return f"QPushButton {{ border-bottom: 5px solid {color}; }}"
+
+    def _set_color_button(self, color, enabled):
+        pix = QPixmap(14, 14); pix.fill(QColor(color))
+        self.rgb_color.setIcon(QIcon(pix))
+        self.rgb_color.setText(" " + color.upper())
+        self.rgb_color.setEnabled(enabled)
+
+    def _load_rgb_led(self):
+        led = self._rgb_led() or {}
+        self.rgb_mode.blockSignals(True)
+        self.rgb_mode.setCurrentIndex(max(self.rgb_mode.findData(led.get('mode')), 0))
+        self.rgb_mode.blockSignals(False)
+        mode = led.get('mode')
+        self._set_color_button(led.get('color', '#ffffff'),
+                               mode is not None and device.RGB_LED_MODES[mode][1])
+        self.rgb_test.setEnabled(mode is not None)
+
+    def _rgb_mode_changed(self, *_):
+        mode = self.rgb_mode.currentData()
+        if mode is None:
+            self.profile['leds_rgb'][self.layer] = None
+        else:
+            led = copy.deepcopy(self._rgb_led() or {'color': '#ffffff'})
+            led['mode'] = mode
+            self.profile['leds_rgb'][self.layer] = led
+        self._load_rgb_led()
+        self._refresh_all()
+
+    def _pick_layer_color(self):
+        led = self._rgb_led()
+        if not led:
+            return
+        c = QColorDialog.getColor(QColor(led.get('color', '#ffffff')), self, tr("Couleur de la couche"))
+        if c.isValid():
+            led['color'] = c.name()
+            self._load_rgb_led()
+            self._refresh_all()
+
+    def _key_context_menu(self, slot, pos):
+        if not self.is_rgb() or slot >= device.NUM_BUTTONS:
+            return
+        menu = QMenu(self)
+        pick = menu.addAction(tr("🎨 Couleur LED de cette touche…"))
+        reset = menu.addAction(tr("Utiliser la couleur de la couche"))
+        led = self._rgb_led()
+        reset.setEnabled(bool(led and str(slot) in (led.get('keys') or {})))
+        chosen = menu.exec(pos)
+        if chosen is None:
+            return
+        if not led:
+            led = {'mode': 1, 'color': '#ffffff'}
+            self.profile['leds_rgb'][self.layer] = led
+        keys = led.setdefault('keys', {})
+        if chosen is pick:
+            c = QColorDialog.getColor(QColor(keys.get(str(slot), led.get('color', '#ffffff'))), self,
+                                      tr("Couleur LED – touche {n}", n=slot + 1))
+            if not c.isValid():
+                return
+            keys[str(slot)] = c.name()
+            if not device.RGB_LED_MODES[led['mode']][1]:
+                led['mode'] = 1  # un mode automatique ignorerait la couleur choisie
+        elif chosen is reset:
+            keys.pop(str(slot), None)
+        if not keys:
+            led.pop('keys', None)
+        self._load_rgb_led()
+        self._refresh_all()
+
     def _load_led(self):
+        self._load_rgb_led()
         led = self.profile['leds'][self.layer] or {}
         self._led_loading = True
         self.led_mode.setCurrentIndex(max(self.led_mode.findData(led.get('mode')), 0))
@@ -711,6 +850,19 @@ class MainWindow(QWidget):
         self._refresh_all()
 
     def _try_led(self):
+        if self.is_rgb():
+            led = self._rgb_led()
+            if not led:
+                return
+            try:
+                with device.MiniKeyboard() as kb:
+                    kb.set_led_rgb(self.layer, led['mode'], config.rgb_colors(led))
+            except Exception as e:
+                QMessageBox.critical(self, "LED", str(e))
+                return
+            if self.layer:
+                self.device_label.setText(tr("💡 Envoyé. Passez le clavier sur la couche {n} pour le voir.", n=self.layer + 1))
+            return
         led = self._current_led()
         if not led:
             return
@@ -768,14 +920,41 @@ class MainWindow(QWidget):
                         jobs.append((s, l, hw))
             leds = [(l, device.led_code(led['mode'], led.get('color')))
                     for l, led in enumerate(self.profile['leds']) if led]
-            if not jobs and not leds:
+            leds_rgb = [(l, led) for l, led in enumerate(self.profile['leds_rgb']) if led]
+            if not jobs and not leds and not leds_rgb:
                 QMessageBox.information(self, tr("Envoi"), tr("Rien à envoyer : aucune touche ni LED configurée."))
                 return
+            skipped_leds = False
+            n_leds = 0
+            skipped = []
             with device.MiniKeyboard() as kb:
+                if kb.kind != self.profile.get('keyboard'):
+                    self.profile['keyboard'] = kind = kb.kind
+                    self.saved['keyboard'] = kind
+                    self._show_led_ui()
+                # Valide pour CE modèle avant d'écrire quoi que ce soit. Les actions que ce
+                # modèle ne gère pas (multimédia/souris sur les claviers RGB) sont ignorées
+                # et signalées, au lieu de bloquer tout l'envoi.
+                skipped = []
+                for job in list(jobs):
+                    s, l, hw = job
+                    try:
+                        kb.frames(s, l, hw)
+                    except device.DeviceError:
+                        jobs.remove(job)
+                        skipped.append(tr("Couche {n}", n=l + 1) + " – " + config.slot_name(s))
                 for s, l, hw in jobs:
                     kb.bind(s, l, hw)
-                for l, code in leds:
-                    kb.set_led(l, code)
+                if kb.v2:
+                    for l, led in leds_rgb:
+                        kb.set_led_rgb(l, led['mode'], config.rgb_colors(led))
+                    n_leds = len(leds_rgb)
+                else:
+                    for l, code in leds:
+                        kb.set_led(l, code)
+                    n_leds = len(leds)
+                    skipped_leds = bool(leds_rgb)
+                kb.finish()  # modèles récents : trame de fin après affectations et LED, comme l'original
         except Exception as e:
             QMessageBox.critical(self, tr("Envoi impossible"), str(e))
             return
@@ -784,11 +963,17 @@ class MainWindow(QWidget):
         self.flashed = self.profile['flashed']
         self.profile['flashed_leds'] = copy.deepcopy(self.profile['leds'])
         self.flashed_leds = self.profile['flashed_leds']
+        self.profile['flashed_leds_rgb'] = copy.deepcopy(self.profile['leds_rgb'])
+        self.flashed_leds_rgb = self.profile['flashed_leds_rgb']
         self._save()
         self._apply_listener(self.profile)
         msg = tr("{n} affectation(s) écrite(s) dans le clavier.", n=len(jobs))
-        if leds:
-            msg += "\n" + tr("LED réglées pour {n} couche(s).", n=len(leds))
+        if skipped:
+            msg += "\n\n" + tr("Non envoyé (pas encore pris en charge sur ce clavier, utiliser le mode PC) :") + "\n" + "\n".join(skipped)
+        if n_leds:
+            msg += "\n" + tr("LED réglées pour {n} couche(s).", n=n_leds)
+        if skipped_leds:
+            msg += "\n" + tr("Couleurs par touche non envoyées : ce clavier ne les gère pas.")
         QMessageBox.information(self, tr("Envoi"), msg)
 
     def _apply_listener(self, prof):
@@ -812,11 +997,13 @@ class MainWindow(QWidget):
             dst = int(choice.split()[-1]) - 1
             self.profile['layers'][dst] = copy.deepcopy(self.profile['layers'][self.layer])
             self.profile['leds'][dst] = copy.deepcopy(self.profile['leds'][self.layer])
+            self.profile['leds_rgb'][dst] = copy.deepcopy(self.profile['leds_rgb'][self.layer])
             self._refresh_all()
 
     def _clear_layer(self):
         self.profile['layers'][self.layer] = [{} for _ in range(config.NUM_SLOTS)]
         self.profile['leds'][self.layer] = None
+        self.profile['leds_rgb'][self.layer] = None
         self._load_led()
         self._refresh_all()
 

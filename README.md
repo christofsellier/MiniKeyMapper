@@ -1,7 +1,7 @@
 # MiniKeyMapper v2
 
 Logiciel de configuration pour mini-clavier CH57x (12 touches + 2 molettes,
-USB `1189:8842`). Remplace le logiciel chinois d'origine.
+USB `1189:8842`, et modèle récent à LED RGB `514C:8850`). Remplace le logiciel chinois d'origine.
 
 ## Utilisation
 
@@ -79,6 +79,24 @@ Affectation : `03 fe <id> <couche+1> <type> 00 00 00 00 00 <données…>` puis
 - type 1 clavier : `<nb accords> (<modifs> <code>)…` ; type 2 multimédia : `00 <code LE 16 bits>` ;
   type 3 souris ; type 5 délai (`<ms LE>`)
 - Le clavier ne peut pas relire sa configuration.
+
+### Modèle récent `514C:8850` (LED RGB)
+
+Identification : `03 fb fb fb` → réponse `03 fb <type> <sous-type> <version>` (ici `0c 02 0b`).
+Une version > 9 utilise ce format (retrouvé dans `MINI_KEYBOARD.exe`, vérifié sur le matériel) :
+
+- Affectation : `03 fd <id> <couche+1> <type> 01 <nb> 00 00` puis `nb` entrées de 3 octets
+  `<code> 00 00` ; les modificateurs sont des entrées à part (`f1` Ctrl, `f2` Shift, `f3` Alt,
+  `f4` Win, `f5`–`f8` à droite) placées avant la touche. id : touches 1–12, molettes 13–18.
+  Une seule trame de fin `03 fd fe ff` après tout l'envoi.
+- LED : `03 fe b0 <couche 0–2> <mode> <16 × R G B>` (position n = touche n). Modes : 0 éteint,
+  1 fixe, 2 flash à l'appui, 3 onde à l'appui, 4 chenillard RGB, 5 vague par colonne,
+  6 couleurs par rangée.
+- Relecture : `03 fa <nb> 00 <couche>` (touches), `03 fa b0 <couche>` (LED).
+- Multimédia : `03 fd <id> <couche+1> 02 01 02 00 00 <code LE 16 bits>` (relevé sur une config
+  écrite par le logiciel d'origine ; codes < 0x100 seulement pour l'instant).
+- Pas encore pris en charge sur ce modèle : souris et délais stockés dans le clavier.
+- Diagnostic : voir les options en tête de `tools/diag_hid.py`.
 
 Configuration d'usine (couche 1) : touches = a…l, molette 1 = volume −/muet/+,
 molette 2 = 4/5/6. Bouton « Restaurer usine ».

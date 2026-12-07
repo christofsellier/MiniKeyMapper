@@ -18,6 +18,12 @@ from .i18n import tr
 
 VENDOR_ID = 0x1189
 PRODUCT_IDS = (0x8840, 0x8842)
+# Identifiants USB (VID, PID) reconnus. 514C:8850 : variante vendue sous le même
+# boîtier (12 touches + 2 molettes), même structure USB (interface 0 fournisseur,
+# interface 1 clavier/souris/multimédia). Protocole supposé identique : À VÉRIFIER.
+SUPPORTED_IDS = tuple((VENDOR_ID, pid) for pid in PRODUCT_IDS) + (
+    (0x514C, 0x8850),
+)
 REPORT_ID = 0x03
 
 NUM_BUTTONS = 12
@@ -207,25 +213,165 @@ def bind_frames(slot, layer, hw):
     return frames
 
 
+# --- Modèles récents (réponse à 03 fb fb fb avec une version > 9), ex. 514C:8850 ---
+# Retrouvé dans MINI_KEYBOARD.exe puis vérifié sur le clavier 514C:8850 (type 0x0C,
+# sous-type 2, version 0x0B) : relecture 03 fa, affectation de la touche 1 vérifiée.
+#
+# Affectation : 03 fd <id> <couche+1> <type> 01 <nb> 00 00 <entrées de 3 octets…>
+#   puis UNE trame de fin 03 fd fe ff après toutes les affectations.
+# - id : touches 1–12, molettes 13–18 (gauche/appui/droite de la molette 1, puis 2)
+# - type 1 clavier : chaque entrée = <code> 00 00 ; les modificateurs sont des codes à
+#   part (f1 Ctrl, f2 Shift, f3 Alt, f4 Win, f5–f8 les mêmes à droite) placés avant
+#   la touche qu'ils modifient. 18 entrées au maximum.
+# LED : 03 fe b0 <couche 0–2> <mode> puis 16 couleurs R G B (positions 1–12 = touches,
+#   vérifié ; 13–16 sans effet connu). Relecture : 03 fa b0 <couche> -> 03 fa <mode> <48 octets>.
+#   Pas de trame de fin pour les LED seules (comme le logiciel d'origine).
+# Multimédia : type 2, 02 octets, code (relevé, codes < 0x100).
+# La souris et les délais de ce format ne sont pas encore connus.
+V2_MODIFIER_CODES = [  # bit HID -> code d'entrée
+    (0x01, 0xf1), (0x02, 0xf2), (0x04, 0xf3), (0x08, 0xf4),
+    (0x10, 0xf5), (0x20, 0xf6), (0x40, 0xf7), (0x80, 0xf8),
+]
+V2_MAX_ENTRIES = 18
+V2_END = [REPORT_ID, 0xfd, 0xfe, 0xff]
+
+# Modes LED RGB, vérifiés sur le clavier 514C:8850. True = utilise les couleurs choisies.
+RGB_LED_MODES = {
+    0: ("Éteintes", False),
+    1: ("Couleur fixe", True),
+    2: ("Flash de la touche pressée", True),
+    3: ("Onde autour de la touche pressée", True),
+    4: ("Chenillard RGB (automatique)", False),
+    5: ("Vague RGB par colonne (automatique)", False),
+    6: ("Couleurs fixes par rangée (automatique)", False),
+}
+RGB_LED_POSITIONS = 16
+
+
+def rgb_led_frame(layer, mode, colors):
+    """colors : 16 chaînes '#rrggbb' (position 1 = touche 1)."""
+    if not 0 <= layer < NUM_LAYERS:
+        raise ValueError("couche invalide")
+    if mode not in RGB_LED_MODES:
+        raise ValueError(f"mode LED inconnu : {mode!r}")
+    if len(colors) != RGB_LED_POSITIONS:
+        raise ValueError("16 couleurs attendues")
+    data = b''.join(bytes.fromhex(c.lstrip('#')) for c in colors)
+    return [REPORT_ID, 0xfe, 0xb0, layer, mode] + list(data)
+
+
+def key_id_v2(slot):
+    if 0 <= slot < NUM_BUTTONS + 3 * NUM_KNOBS:
+        return slot + 1
+    raise ValueError(f"slot invalide : {slot}")
+
+
+def bind_frames_v2(slot, layer, hw):
+    """Trame d'affectation au format des modèles récents (sans la trame de fin)."""
+    if not 0 <= layer < NUM_LAYERS:
+        raise ValueError("couche invalide")
+    kind = hw['kind']
+    if kind == 'media':
+        # Relevé sur une config écrite par MINI_KEYBOARD.exe (Volume−, Muet, Volume+, Lecture) :
+        # 03 fd <id> <couche> 02 01 02 00 00 <code poids faible> <poids fort>.
+        # Seuls les codes < 0x100 ont été relevés ; les autres restent refusés par prudence.
+        code = MEDIA_CODES[hw['value'].lower()]
+        if code > 0xff:
+            raise DeviceError(tr("Cette touche multimédia n'est pas encore prise en charge par ce "
+                                 "modèle de clavier. Utiliser le mode PC."))
+        return [[REPORT_ID, 0xfd, key_id_v2(slot), layer + 1, 2, 1, 2, 0, 0, code & 0xff, code >> 8]]
+    if kind not in ('keys', 'text'):
+        raise DeviceError(tr("Ce modèle de clavier ne prend pas encore en charge les actions "
+                             "souris dans le clavier. Utiliser le mode PC ou un raccourci."))
+    if int(hw.get('delay') or 0):
+        raise DeviceError(tr("Ce modèle de clavier ne prend pas encore en charge les délais."))
+    accords = parse_sequence(hw['value']) if kind == 'keys' else text_to_sequence(hw['value'])
+    entries = []
+    for mods, code in accords:
+        entries += [c for bit, c in V2_MODIFIER_CODES if mods & bit]
+        if code:
+            entries.append(code)
+    if len(entries) > V2_MAX_ENTRIES:
+        raise ValueError(tr("trop long pour ce clavier : {n} frappes (modificateurs compris), "
+                            "18 maximum", n=len(entries)))
+    msg = [REPORT_ID, 0xfd, key_id_v2(slot), layer + 1, 1, 1, len(entries), 0, 0]
+    for code in entries:
+        msg += [code, 0, 0]
+    return [msg]
+
+
 def find_devices():
-    return [d for d in hid.enumerate(VENDOR_ID)
-            if d['product_id'] in PRODUCT_IDS and d['usage_page'] == 0xFF00]
+    return [d for d in hid.enumerate()
+            if (d['vendor_id'], d['product_id']) in SUPPORTED_IDS
+            and d['usage_page'] == 0xFF00]
+
+
+def detect_kind():
+    """'rgb', 'classic' ou None (pas de clavier / pas de réponse). Ouvre et referme le clavier."""
+    if not find_devices():
+        return None
+    try:
+        with MiniKeyboard() as kb:
+            return kb.kind if kb.model else None
+    except (DeviceError, OSError):
+        return None
 
 
 class MiniKeyboard:
     def __init__(self):
         devs = find_devices()
         if not devs:
-            raise DeviceError(tr("Mini-clavier CH57x introuvable (VID 1189). Est-il branché ?"))
+            raise DeviceError(tr("Mini-clavier CH57x introuvable (USB {ids}). Est-il branché ?",
+                                  ids=", ".join(f"{v:04X}:{p:04X}" for v, p in SUPPORTED_IDS)))
         self.info = devs[0]
         self.dev = hid.device()
         try:
             self.dev.open_path(self.info['path'])
         except OSError as e:
             raise DeviceError(tr("Impossible d'ouvrir le clavier : {e}", e=e)) from e
+        self.model = self._query_model()
+        # Les claviers qui répondent avec une version > 9 utilisent le format récent.
+        self.v2 = bool(self.model) and self.model[2] > 9
+        self._pending_end = False
+
+    def _query_model(self):
+        """(type, sous-type, version) annoncés par le clavier, ou None s'il ne répond pas."""
+        try:
+            self._send([REPORT_ID, 0xfb, 0xfb, 0xfb])
+            rep = self.dev.read(64, 1000)
+        except (OSError, DeviceError):
+            return None
+        if len(rep) >= 5 and rep[0] == REPORT_ID and rep[1] == 0xfb:
+            return tuple(rep[2:5])
+        return None
+
+    def frames(self, slot, layer, hw):
+        """Trames d'une affectation pour CE clavier (valide sans rien envoyer)."""
+        if self.v2:
+            return bind_frames_v2(slot, layer, hw)
+        return bind_frames(slot, layer, hw)
+
+    @property
+    def kind(self):
+        """'rgb' (modèles récents, LED par touche) ou 'classic'."""
+        return 'rgb' if self.v2 else 'classic'
+
+    def set_led_rgb(self, layer, mode, colors):
+        if not self.v2:
+            raise DeviceError(tr("Ce clavier ne gère pas les couleurs par touche."))
+        self._send(rgb_led_frame(layer, mode, colors))
+
+    def finish(self):
+        """Trame de fin, à envoyer une fois après toutes les affectations (modèles récents)."""
+        if self._pending_end:
+            self._send(V2_END)
+            self._pending_end = False
 
     def close(self):
-        self.dev.close()
+        try:
+            self.finish()
+        finally:
+            self.dev.close()
 
     def __enter__(self):
         return self
@@ -239,12 +385,16 @@ class MiniKeyboard:
             raise DeviceError(tr("écriture refusée : {e}", e=self.dev.error()))
 
     def bind(self, slot, layer, hw):
-        for frame in bind_frames(slot, layer, hw):
+        for frame in self.frames(slot, layer, hw):
             self._send(frame)
+        if self.v2:
+            self._pending_end = True
 
     def set_led(self, layer, code):
         """Mode LED d'une couche (tout le clavier). code = led_code(mode, couleur)."""
         if not 0 <= layer < NUM_LAYERS:
             raise ValueError("couche invalide")
+        if self.v2:
+            raise DeviceError(tr("Le réglage des LED de ce modèle de clavier n'est pas encore pris en charge."))
         self._send([REPORT_ID, 0xfe, 0xb0, layer + 1, 0x08, 0, 0, 0, 0, 0, 0x01, 0, code])
         self._send([REPORT_ID, 0xfd, 0xfe, 0xff])

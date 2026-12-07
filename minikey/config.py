@@ -65,7 +65,11 @@ def empty_profile():
     return {'version': 2, 'layers': [[{} for _ in range(NUM_SLOTS)] for _ in range(NUM_LAYERS)],
             'triggers': {}, 'autostart_tray': True,
             'language': 'auto',  # 'auto' (langue de Windows), 'fr' ou 'en'
-            'leds': [None] * NUM_LAYERS}  # par couche : {'mode':…, 'color':…} ou None = inchangé
+            'leds': [None] * NUM_LAYERS,  # par couche : {'mode':…, 'color':…} ou None = inchangé
+            # Claviers RGB (514C:8850…) : par couche {'mode': 0–6, 'color': '#rrggbb',
+            # 'keys': {'<slot>': '#rrggbb'}} ou None = inchangé
+            'leds_rgb': [None] * NUM_LAYERS,
+            'keyboard': None}  # dernier modèle détecté : 'rgb', 'classic' ou None
 
 
 def _convert_legacy(entry):
@@ -93,6 +97,7 @@ def load():
         for layer in prof['layers']:
             layer.extend({} for _ in range(NUM_SLOTS - len(layer)))
         prof['leds'] = (list(prof.get('leds') or []) + [None] * NUM_LAYERS)[:NUM_LAYERS]
+        prof['leds_rgb'] = (list(prof.get('leds_rgb') or []) + [None] * NUM_LAYERS)[:NUM_LAYERS]
         return prof
     prof = empty_profile()
     if os.path.exists(LEGACY_PATH):
@@ -155,3 +160,10 @@ def validate(action):
             raise ValueError(tr("Ctrl+Alt+Suppr ne fonctionne qu'en mode « Dans le clavier »"))
         import keyboard
         keyboard.parse_hotkey(v)
+
+
+def rgb_colors(led):
+    """16 couleurs à envoyer pour un réglage LED RGB de couche (touche > couche)."""
+    base = led.get('color') or '#ffffff'
+    keys = led.get('keys') or {}
+    return [keys.get(str(i), base) for i in range(16)]
