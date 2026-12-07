@@ -227,7 +227,7 @@ def bind_frames(slot, layer, hw):
 #   vérifié ; 13–16 sans effet connu). Relecture : 03 fa b0 <couche> -> 03 fa <mode> <48 octets>.
 #   Pas de trame de fin pour les LED seules (comme le logiciel d'origine).
 # Multimédia : type 2, 02 octets, code (relevé, codes < 0x100).
-# La souris et les délais de ce format ne sont pas encore connus.
+# Souris : type 3 (relevé). Les délais de ce format ne sont pas encore connus.
 V2_MODIFIER_CODES = [  # bit HID -> code d'entrée
     (0x01, 0xf1), (0x02, 0xf2), (0x04, 0xf3), (0x08, 0xf4),
     (0x10, 0xf5), (0x20, 0xf6), (0x40, 0xf7), (0x80, 0xf8),
@@ -280,9 +280,20 @@ def bind_frames_v2(slot, layer, hw):
             raise DeviceError(tr("Cette touche multimédia n'est pas encore prise en charge par ce "
                                  "modèle de clavier. Utiliser le mode PC."))
         return [[REPORT_ID, 0xfd, key_id_v2(slot), layer + 1, 2, 1, 2, 0, 0, code & 0xff, code >> 8]]
+    if kind == 'mouse':
+        # Relevé sur une config écrite par MINI_KEYBOARD.exe : type 3, 4 entrées de 3 octets
+        # puis la molette : <modif f1–f4> 00 00 <boutons> 00 00 <X> 00 00 <Y> 00 00 <molette>.
+        v = hw['value'].lower()
+        msg = [REPORT_ID, 0xfd, key_id_v2(slot), layer + 1, 3, 1, 4, 0, 0] + [0] * 13
+        if v in MOUSE_BUTTONS:
+            msg[12] = MOUSE_BUTTONS[v]
+        elif v in ('wheelup', 'wheeldown'):
+            msg[21] = 0x01 if v == 'wheelup' else 0xff
+        else:
+            raise ValueError(f"action souris inconnue : {v!r}")
+        return [msg]
     if kind not in ('keys', 'text'):
-        raise DeviceError(tr("Ce modèle de clavier ne prend pas encore en charge les actions "
-                             "souris dans le clavier. Utiliser le mode PC ou un raccourci."))
+        raise ValueError(f"type d'action matérielle inconnu : {kind!r}")
     if int(hw.get('delay') or 0):
         raise DeviceError(tr("Ce modèle de clavier ne prend pas encore en charge les délais."))
     accords = parse_sequence(hw['value']) if kind == 'keys' else text_to_sequence(hw['value'])
