@@ -4,7 +4,7 @@
 
     python tools/diag_hid.py          -> liste seulement (rien n'est envoyé)
     python tools/diag_hid.py --info   -> demande au clavier son type (lecture seule)
-    python tools/diag_hid.py --read   -> relit la config de la couche 1 (lecture seule)
+    python tools/diag_hid.py --read [n] -> relit n emplacements de la couche 1 (18 par défaut)
     python tools/diag_hid.py --test   -> touche 1 couche 1 = « b » (--test a : remet « a »)
     python tools/diag_hid.py --ledread          -> relit les LED des 3 couches (lecture seule)
     python tools/diag_hid.py --led2 1 ff0000    -> LED couche 1, mode 1, rouge (modèles récents)
@@ -52,7 +52,8 @@ if '--read' in sys.argv:
     d = cibles[0]
     dev = hid.device()
     dev.open_path(d['path'])
-    nb = 18
+    i = sys.argv.index('--read')
+    nb = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 and sys.argv[i + 1].isdigit() else 18
     print(f"\nLecture de la couche 1 ({nb} emplacements demandés) :")
     dev.write(bytes([0x03, 0xfa, nb, 0x00, 0x01]) + bytes(60))
     for i in range(nb):

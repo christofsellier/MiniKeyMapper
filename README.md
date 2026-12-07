@@ -87,8 +87,8 @@ Une version > 9 utilise ce format (retrouvé dans `MINI_KEYBOARD.exe`, vérifié
 
 - Affectation : `03 fd <id> <couche+1> <type> 01 <nb> 00 00` puis `nb` entrées de 3 octets
   `<code> 00 00` ; les modificateurs sont des entrées à part (`f1` Ctrl, `f2` Shift, `f3` Alt,
-  `f4` Win, `f5`–`f8` à droite) placées avant la touche. id : touches 1–12, molette 1 = 16–18,
-  molette 2 = 13–15 (ordre des molettes inversé par rapport à l'ancien modèle).
+  `f4` Win, `f5`–`f8` à droite) placées avant la touche. id : comme l'ancien modèle (touches 1–12,
+  molette 1 = 16–18, molette 2 = 19–21) ; 24 emplacements, 13–15 et 22–24 sans commande physique.
   Une seule trame de fin `03 fd fe ff` après tout l'envoi.
 - LED : `03 fe b0 <couche 0–2> <mode> <16 × R G B>` (position n = touche n). Modes : 0 éteint,
   1 fixe, 2 flash à l'appui, 3 onde à l'appui, 4 chenillard RGB, 5 vague par colonne,
