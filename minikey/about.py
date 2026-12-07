@@ -13,7 +13,7 @@ from . import i18n
 from .i18n import tr
 
 APP_NAME = 'MiniKeyMapper'
-APP_VERSION = '2.1'
+APP_VERSION = '2.2'
 # Titulaire du droit d'auteur : à remplacer par un nom ou une société si souhaité.
 COPYRIGHT = "2025-2026 les contributeurs de MiniKeyMapper"
 COPYRIGHT_EN = "2025-2026 the MiniKeyMapper contributors"
@@ -40,7 +40,7 @@ def about_html(base_path):
     rows = ''.join(f"<tr><td>{n}</td><td>{l}</td><td>{a}</td></tr>" for n, l, a in _third_party())
     if fr:
         body = f"""
-<p>Logiciel de configuration pour mini-clavier CH57x (12 touches et 2 molettes, USB 1189:8842).</p>
+<p>Logiciel de configuration pour mini-clavier CH57x (12 touches et 2 molettes, USB 1189:8842, et modèle à LED RGB 514C:8850).</p>
 <p>Copyright © {COPYRIGHT}</p>
 <p>Ce programme est un <b>logiciel libre</b> : vous pouvez le redistribuer et/ou le modifier selon les termes
 de la <a href="{GPL_URL}">Licence publique générale GNU</a> (GPL) publiée par la Free Software Foundation,
@@ -60,7 +60,7 @@ du logiciel fourni avec celui-ci.</i></p>
 <th align="left">Auteur</th></tr>{rows}</table>"""
     else:
         body = f"""
-<p>Configuration software for the CH57x mini keyboard (12 keys and 2 knobs, USB 1189:8842).</p>
+<p>Configuration software for the CH57x mini keyboard (12 keys and 2 knobs, USB 1189:8842, and the RGB LED model 514C:8850).</p>
 <p>Copyright © {COPYRIGHT_EN}</p>
 <p>This program is <b>free software</b>: you can redistribute it and/or modify it under the terms of the
 <a href="{GPL_URL}">GNU General Public License</a> as published by the Free Software Foundation, either

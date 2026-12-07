@@ -65,7 +65,9 @@ Forme brute possible : `<0x04>` = code d'usage HID.
 | `minikey/i18n.py`, `i18n_en.py` | Traductions (français = source, dictionnaire anglais) |
 | `minikey/help/` | Mode d'emploi HTML (FR et EN) |
 
-Construction de l'exe : `python -m PyInstaller --noconfirm MiniKeyMapper.spec`
+Construction de l'exe et du paquet de distribution : double-cliquer `build_exe.bat`
+(installe les dépendances, lance `python -m PyInstaller --noconfirm MiniKeyMapper.spec`, puis crée
+`release\MiniKeyMapper-<version>.zip` avec l'exe, le lisez-moi, la licence et le code source).
 
 ## Protocole (résumé)
 
